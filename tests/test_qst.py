@@ -1,8 +1,12 @@
 """This file is for testing to ensure that the physics is working properly."""
+
 import numpy as np
-from qst.hamiltonian import uniform_chain, perfect_chain
+from scipy.special import comb
+
+from qst.analysis import bessel_reference, peak_transfer, probabilities
 from qst.evolve import evolve, site_state
-from qst.analysis import probabilities, bessel_reference, peak_transfer
+from qst.hamiltonian import perfect_chain, uniform_chain
+
 
 def test_norm_conserved():
     H = uniform_chain(64)
@@ -29,3 +33,20 @@ def test_uniform_never_transfers_well():
     t = np.arange(0, 50, 0.1)
     P = probabilities(evolve(uniform_chain(64), site_state(64), t))
     assert peak_transfer(P, t)[0] < 0.5
+
+
+def test_perfect_chain_binomial_law():
+    n = 12
+    times = np.array([0.4, 1.3, 2.2, 3.0])
+    P = probabilities(evolve(perfect_chain(n), site_state(n), times))
+    sites = np.arange(n)
+    for row, t in zip(P, times, strict=True):
+        expected = (
+            comb(n - 1, sites)
+            * (np.sin(t / 2) ** (2 * sites))
+            * (np.cos(t / 2) ** (2 * (n - 1 - sites)))
+        )
+        assert np.allclose(row, expected, atol=1e-12)
+
+    P3 = probabilities(evolve(perfect_chain(3), site_state(3), np.array([np.pi / 2])))[0]
+    assert np.allclose(P3, [0.25, 0.5, 0.25], atol=1e-12)

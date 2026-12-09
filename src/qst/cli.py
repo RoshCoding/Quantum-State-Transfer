@@ -10,6 +10,7 @@ from .analysis import peak_transfer, probabilities
 from .evolve import evolve, site_state
 from .hamiltonian import add_barrier, add_coupling_noise, perfect_chain, uniform_chain
 
+
 def build_parser() -> argparse.ArgumentParser:
      p = argparse.ArgumentParser(prog="qst", description="Quantum state transfer on a chain")
      p.add_argument("--chain", choices=["uniform", "perfect"], default="perfect")
@@ -32,7 +33,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.barrier_site is not None:
         H = add_barrier(H, args.barrier_site, args.barrier_height)
     if args.noise > 0:
-        H = add_coupling_noise(H, args.noise, args.seed)
+        H = add_coupling_noise(H, args.noise, rng=args.seed)
 
     times = np.arange(args.steps) * args.dt
     P = probabilities(evolve(H, site_state(args.n, args.start), times))

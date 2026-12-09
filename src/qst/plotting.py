@@ -1,16 +1,23 @@
-"""Figures and animations for QST: ``uv python -m qst.plotting`` for regenerating media"""
+"""Figures and animations for QST: ``uv run python -m qst.plotting`` for regenerating media"""
 from __future__ import annotations
 
 from pathlib import Path
 
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation, PillowWriter
-from matplotlib.colors import PowerNorm
+
+try:
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import FuncAnimation, PillowWriter
+    from matplotlib.colors import PowerNorm
+except ImportError as exc:
+    raise ImportError(
+        "Plotting requires matplotlib; install with: pip install 'qst-transfer[plot]'"
+    ) from exc
 
 from .analysis import probabilities
 from .evolve import evolve, site_state
 from .hamiltonian import perfect_chain, uniform_chain
+
 
 def fidelity_plot(P, times, target=-1, ax=None, label=None, mark_pi=False):
     """Line plot of the probability at one site versus time."""

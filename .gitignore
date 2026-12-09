@@ -1,8 +1,35 @@
+# Python & packaging
 __pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+
+# Environments & tool caches
 .venv/
 .pytest_cache/
 .ruff_cache/
-results/
-*.mp4/
-build/
+.mypy_cache/
+.hypothesis/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
 
+# Generated outputs & media videos
+/results/
+*.mp4
+
+# Doc builds
+/site/
+/docs/_build/
+
+# Secrets & scratch
+.env
+.env.*
+!.env.example
+/scratch/
+
+# Editor / OS noise
+.DS_Store
+.vscode/
+.idea/

@@ -1,8 +1,10 @@
-import numpy as np
 from pathlib import Path
-from qst.hamiltonian import uniform_chain, perfect_chain
-from qst.evolve import evolve, site_state
+
+import numpy as np
+
 from qst.analysis import probabilities
+from qst.evolve import evolve, site_state
+from qst.hamiltonian import perfect_chain, uniform_chain
 
 DATA = Path(__file__).parent / "data"
 T = np.arange(500) * 0.1

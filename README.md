@@ -15,7 +15,8 @@ Units: hbar = 1, so energies are in 1/time. Compares a uniform chain with the
 - **Uniform chain** (equal couplings): the excitation *disperses* (the
   probability spreads like Bessel functions), reflects off the ends, and never
   refocuses (best last-site probability about 0.37). A constant on-site energy
-  only adds a global phase and does not change any probability.
+  is a global phase for probabilities only (for qubit fidelity it shifts the
+  relative phase against the vacuum).
 - **Perfect chain** (couplings J_j = (lam/2) sqrt(j (N - j))): the energy levels
   are exactly evenly spaced, so the wave refocuses and arrives on the last site
   with probability 1 at t = pi/lam, then returns at 2 pi/lam.
@@ -28,21 +29,26 @@ Units: hbar = 1, so energies are in 1/time. Compares a uniform chain with the
 
 ![fidelity](media/fidelity.png)
 ![uniform heatmap](media/heatmap_uniform.png)
+![perfect animation](media/perfect.gif)
+![uniform animation](media/uniform.gif)
 
 ## Install and run
 ```bash
 git clone git@github.com:RoshCoding/Quantum-State-Transfer.git
 cd Quantum-State-Transfer
-uv sync
+uv sync                            # core + dev (including plot & graphs extras)
+uv sync --all-extras               # install all optional extras
+# pip install 'qst-transfer[plot]' # once published to PyPI
 uv run python -m qst --chain perfect --dt 0.01 --steps 400
-uv run python -m qst.plotting     # regenerate figures in media/
-uv run pytest                     # run the tests
+uv run python -m qst.plotting      # regenerate figures in media/
+uv run pytest                      # run the tests
 ```
 
 ## Testing
-The tests check norm conservation, perfect transfer at t = pi, agreement with the
-analytic Bessel-function solution of the uniform chain, and agreement with the
-output of the original C code.
+The tests check norm conservation, perfect transfer at t = pi, the binomial site
+distribution of the Christandl chain, agreement with the analytic Bessel-function
+solution of the uniform chain, Hamiltonian noise/barrier invariants, CLI
+reproducibility, plotting helpers, and agreement with the output of the original C code.
 
 ## History and credits
 The original C + LAPACK version is preserved at tag `v1.0-cosmos`, originally developed in the UC Davis COSMOS program (with the guidance of Prof. Scalettar).

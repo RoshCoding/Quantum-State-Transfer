@@ -57,6 +57,9 @@ def test_cli_long_n_flag(capsys):
     [
         ["-n", "1"],
         ["--steps", "0"],
+        ["--dt", "0"],
+        ["--dt", "-0.1"],
+        ["--dt", "nan"],
         ["--start", "64"],
         ["--target", "-65"],
         ["--barrier-site", "100"],

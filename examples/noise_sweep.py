@@ -7,7 +7,14 @@ from pathlib import Path
 
 import numpy as np
 
-from qst import add_coupling_noise, evolve, peak_transfer, perfect_chain, probabilities, site_state
+from qst_transfer import (
+    add_coupling_noise,
+    evolve,
+    peak_transfer,
+    perfect_chain,
+    probabilities,
+    site_state,
+)
 
 
 def main() -> None:

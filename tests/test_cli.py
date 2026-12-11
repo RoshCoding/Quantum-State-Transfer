@@ -1,8 +1,9 @@
 import re
 
 import numpy as np
+import pytest
 
-from qst.cli import main
+from qst_transfer.cli import main
 
 
 def test_cli_perfect_peak(capsys, tmp_path):
@@ -44,3 +45,26 @@ def test_cli_barrier_lowers_peak(capsys):
     clean_peak = float(re.search(r"peak .*?=\s*([0-9.]+)", clean_out).group(1))
     barrier_peak = float(re.search(r"peak .*?=\s*([0-9.]+)", barrier_out).group(1))
     assert barrier_peak < clean_peak
+
+
+def test_cli_long_n_flag(capsys):
+    main(["--n", "8", "--steps", "10"])
+    assert "n=8" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        ["-n", "1"],
+        ["--steps", "0"],
+        ["--start", "64"],
+        ["--target", "-65"],
+        ["--barrier-site", "100"],
+        ["--noise", "-0.1"],
+    ],
+)
+def test_cli_rejects_invalid_arguments(bad, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(bad)
+    assert exc.value.code == 2
+    assert "must be" in capsys.readouterr().err

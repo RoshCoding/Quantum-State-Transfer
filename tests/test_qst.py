@@ -1,11 +1,12 @@
 """This file is for testing to ensure that the physics is working properly."""
 
 import numpy as np
+from scipy.linalg import expm
 from scipy.special import comb
 
-from qst.analysis import bessel_reference, peak_transfer, probabilities
-from qst.evolve import evolve, site_state
-from qst.hamiltonian import perfect_chain, uniform_chain
+from qst_transfer.analysis import bessel_reference, peak_transfer, probabilities
+from qst_transfer.evolve import evolve, site_state
+from qst_transfer.hamiltonian import perfect_chain, uniform_chain
 
 
 def test_norm_conserved():
@@ -14,13 +15,16 @@ def test_norm_conserved():
     P = probabilities(evolve(H, site_state(64), t))
     assert np.allclose(P.sum(axis=1), 1.0, atol=1e-10)
 
+
 def test_perfect_transfer_at_pi():
     P = probabilities(evolve(perfect_chain(64), site_state(64), np.array([np.pi])))
     assert P[0, -1] > 1 - 1e-9 and P[0, 0] < 1e-9
 
+
 def test_perfect_revival_at_2pi():
-    P = probabilities(evolve(perfect_chain(64), site_state(64), np.array([2*np.pi])))
+    P = probabilities(evolve(perfect_chain(64), site_state(64), np.array([2 * np.pi])))
     assert P[0, 0] > 1 - 1e-9
+
 
 def test_uniform_matches_bessel_before_reflection():
     J = 10.0
@@ -28,6 +32,7 @@ def test_uniform_matches_bessel_before_reflection():
     for t in (0.1, 0.5, 1.0):
         P = probabilities(evolve(H, site_state(64), np.array([t])))[0]
         assert np.abs(P - bessel_reference(64, J, t)).max() < 1e-8
+
 
 def test_uniform_never_transfers_well():
     t = np.arange(0, 50, 0.1)
@@ -50,3 +55,13 @@ def test_perfect_chain_binomial_law():
 
     P3 = probabilities(evolve(perfect_chain(3), site_state(3), np.array([np.pi / 2])))[0]
     assert np.allclose(P3, [0.25, 0.5, 0.25], atol=1e-12)
+
+
+def test_evolve_complex_hermitian_matches_expm():
+    rng = np.random.default_rng(3)
+    A = rng.normal(size=(6, 6)) + 1j * rng.normal(size=(6, 6))
+    H = A + A.conj().T
+    times = np.array([0.0, 0.7, 2.3])
+    psi_t = evolve(H, site_state(6, 2), times)
+    for t, row in zip(times, psi_t, strict=True):
+        assert np.allclose(row, expm(-1j * t * H) @ site_state(6, 2), atol=1e-12)

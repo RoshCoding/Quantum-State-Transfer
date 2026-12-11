@@ -13,6 +13,31 @@ dependencies = [
 ]
 license = "MIT"
 license-files = ["LICENSE"]
+keywords = [
+    "quantum state transfer",
+    "perfect state transfer",
+    "spin chain",
+    "continuous-time quantum walk",
+    "disorder",
+    "robustness",
+    "Monte Carlo",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/RoshCoding/Quantum-State-Transfer"
+Repository = "https://github.com/RoshCoding/Quantum-State-Transfer"
+Issues = "https://github.com/RoshCoding/Quantum-State-Transfer/issues"
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.7"]

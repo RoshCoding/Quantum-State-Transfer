@@ -36,6 +36,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(f"-n must be at least 2, got {n}")
     if args.steps < 1:
         parser.error(f"--steps must be at least 1, got {args.steps}")
+    if not args.dt > 0:
+        parser.error(f"--dt must be positive, got {args.dt}")
     # Sites accept Python-style negative indices (-1 is the last site).
     for flag, site in (
         ("--start", args.start),

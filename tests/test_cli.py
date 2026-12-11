@@ -2,7 +2,7 @@ import re
 
 import numpy as np
 
-from qst.cli import main
+from qst_transfer.cli import main
 
 
 def test_cli_perfect_peak(capsys, tmp_path):

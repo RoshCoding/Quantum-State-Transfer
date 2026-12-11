@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from qst.hamiltonian import add_barrier, add_coupling_noise, perfect_chain, uniform_chain
+from qst_transfer.hamiltonian import add_barrier, add_coupling_noise, perfect_chain, uniform_chain
 
 
 def test_noise_reproducible_and_distinct_seeds():

@@ -1,4 +1,4 @@
-"""Figures and animations for QST: ``uv run python -m qst.plotting`` for regenerating media"""
+"""Figures and animations: run ``uv run python -m qst_transfer.plotting`` to regenerate media."""
 from __future__ import annotations
 
 from pathlib import Path

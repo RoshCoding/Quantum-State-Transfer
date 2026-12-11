@@ -39,8 +39,8 @@ cd Quantum-State-Transfer
 uv sync                            # core + dev (including plot & graphs extras)
 uv sync --all-extras               # install all optional extras
 # pip install 'qst-transfer[plot]' # once published to PyPI
-uv run python -m qst --chain perfect --dt 0.01 --steps 400
-uv run python -m qst.plotting      # regenerate figures in media/
+uv run qst --chain perfect --dt 0.01 --steps 400
+uv run python -m qst_transfer.plotting  # regenerate figures in media/
 uv run pytest                      # run the tests
 ```
 

@@ -20,14 +20,11 @@ graphs = ["networkx>=3.0"]
 io = ["pyyaml>=6", "pyarrow>=14"]
 
 [project.scripts]
-qst = "qst.cli:main"
+qst = "qst_transfer.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.12.7,<0.13.0"]
 build-backend = "uv_build"
-
-[tool.uv.build-backend]
-module-name = "qst"
 
 [dependency-groups]
 dev = [

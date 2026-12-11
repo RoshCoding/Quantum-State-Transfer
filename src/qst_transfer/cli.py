@@ -1,4 +1,5 @@
 """CLI: ``uv run qst`` or ``uv run python -m qst_transfer``."""
+
 from __future__ import annotations
 
 import argparse
@@ -12,19 +13,20 @@ from .hamiltonian import add_barrier, add_coupling_noise, perfect_chain, uniform
 
 
 def build_parser() -> argparse.ArgumentParser:
-     p = argparse.ArgumentParser(prog="qst", description="Quantum state transfer on a chain")
-     p.add_argument("--chain", choices=["uniform", "perfect"], default="perfect")
-     p.add_argument("-n", type=int, default=64, help="number of sites")
-     p.add_argument("--dt", type=float, default=0.1, help="time step")
-     p.add_argument("--steps", type=int, default=500, help="number of time points")
-     p.add_argument("--start", type=int, default=0, help="site where the particle starts")
-     p.add_argument("--target", type=int, default=-1, help="site to monitor (-1 for last)")
-     p.add_argument("--noise", type=float, default=0.0, help="relative coupling noise sigma")
-     p.add_argument("--seed", type=int, default=None, help="random seed for noise")
-     p.add_argument("--barrier-site", type=int, default=None)
-     p.add_argument("--barrier-height", type=float, default=0.0)
-     p.add_argument("-o", type=Path, default=None, help="Write probabilities to this file")
-     return p
+    p = argparse.ArgumentParser(prog="qst", description="Quantum state transfer on a chain")
+    p.add_argument("--chain", choices=["uniform", "perfect"], default="perfect")
+    p.add_argument("-n", type=int, default=64, help="number of sites")
+    p.add_argument("--dt", type=float, default=0.1, help="time step")
+    p.add_argument("--steps", type=int, default=500, help="number of time points")
+    p.add_argument("--start", type=int, default=0, help="site where the particle starts")
+    p.add_argument("--target", type=int, default=-1, help="site to monitor (-1 for last)")
+    p.add_argument("--noise", type=float, default=0.0, help="relative coupling noise sigma")
+    p.add_argument("--seed", type=int, default=None, help="random seed for noise")
+    p.add_argument("--barrier-site", type=int, default=None)
+    p.add_argument("--barrier-height", type=float, default=0.0)
+    p.add_argument("-o", type=Path, default=None, help="Write probabilities to this file")
+    return p
+
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)

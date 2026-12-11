@@ -15,10 +15,10 @@ def _check(H, fname):
     P = probabilities(evolve(H, site_state(64), T))
     assert np.abs(P - ref).max() < 1e-6
 
+
 def test_matches_c_perfect():
     _check(perfect_chain(64), "c_perfect.txt")
-    
+
+
 def test_matches_c_uniform():
     _check(uniform_chain(64), "c_uniform.txt")
-
-

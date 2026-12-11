@@ -1,4 +1,5 @@
 """Figures and animations: run ``uv run python -m qst_transfer.plotting`` to regenerate media."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -32,6 +33,7 @@ def fidelity_plot(P, times, target=-1, ax=None, label=None, mark_pi=False):
     if label or mark_pi:
         ax.legend()
     return ax
+
 
 def heatmap(P, times, ax=None, title=None):
     """Image of P: x = site, y = time, color = probability."""

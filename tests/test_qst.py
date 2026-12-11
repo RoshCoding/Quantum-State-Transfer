@@ -1,6 +1,7 @@
 """This file is for testing to ensure that the physics is working properly."""
 
 import numpy as np
+from scipy.linalg import expm
 from scipy.special import comb
 
 from qst_transfer.analysis import bessel_reference, peak_transfer, probabilities
@@ -54,3 +55,13 @@ def test_perfect_chain_binomial_law():
 
     P3 = probabilities(evolve(perfect_chain(3), site_state(3), np.array([np.pi / 2])))[0]
     assert np.allclose(P3, [0.25, 0.5, 0.25], atol=1e-12)
+
+
+def test_evolve_complex_hermitian_matches_expm():
+    rng = np.random.default_rng(3)
+    A = rng.normal(size=(6, 6)) + 1j * rng.normal(size=(6, 6))
+    H = A + A.conj().T
+    times = np.array([0.0, 0.7, 2.3])
+    psi_t = evolve(H, site_state(6, 2), times)
+    for t, row in zip(times, psi_t, strict=True):
+        assert np.allclose(row, expm(-1j * t * H) @ site_state(6, 2), atol=1e-12)

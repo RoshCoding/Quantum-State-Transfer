@@ -1,8 +1,13 @@
-"""Phase 1 coupling-disorder sweep on an N=64 perfect state transfer chain."""
+"""Phase 1 coupling-disorder sweep on an N=64 perfect state transfer chain.
+
+Environment overrides (for a quick run):
+``QST_EXAMPLE_TRIALS`` (default 100) and ``QST_EXAMPLE_OUTDIR`` (default ``results``).
+"""
 
 from __future__ import annotations
 
 import csv
+import os
 from pathlib import Path
 
 import numpy as np
@@ -19,13 +24,13 @@ from qst_transfer import (
 
 def main() -> None:
     n = 64
-    trials = 100
+    trials = int(os.environ.get("QST_EXAMPLE_TRIALS", "100"))
     sigmas = np.geomspace(1e-3, 0.3, 12)
     times = np.linspace(0.0, 2.0 * np.pi, 1200)
     H0 = perfect_chain(n)
     psi0 = site_state(n)
 
-    out_path = Path("results/noise_sweep.csv")
+    out_path = Path(os.environ.get("QST_EXAMPLE_OUTDIR", "results")) / "noise_sweep.csv"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     rows: list[tuple[float, float, float, float]] = []

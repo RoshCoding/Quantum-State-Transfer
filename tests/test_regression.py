@@ -2,9 +2,9 @@ from pathlib import Path
 
 import numpy as np
 
-from qst.analysis import probabilities
-from qst.evolve import evolve, site_state
-from qst.hamiltonian import perfect_chain, uniform_chain
+from qst_transfer.analysis import probabilities
+from qst_transfer.evolve import evolve, site_state
+from qst_transfer.hamiltonian import perfect_chain, uniform_chain
 
 DATA = Path(__file__).parent / "data"
 T = np.arange(500) * 0.1

@@ -3,9 +3,9 @@
 import numpy as np
 from scipy.special import comb
 
-from qst.analysis import bessel_reference, peak_transfer, probabilities
-from qst.evolve import evolve, site_state
-from qst.hamiltonian import perfect_chain, uniform_chain
+from qst_transfer.analysis import bessel_reference, peak_transfer, probabilities
+from qst_transfer.evolve import evolve, site_state
+from qst_transfer.hamiltonian import perfect_chain, uniform_chain
 
 
 def test_norm_conserved():

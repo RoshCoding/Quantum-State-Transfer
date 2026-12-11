@@ -1,4 +1,4 @@
-"""CLI: uv run python -m qst"""
+"""CLI: ``uv run qst`` or ``uv run python -m qst_transfer``."""
 from __future__ import annotations
 
 import argparse

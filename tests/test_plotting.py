@@ -3,10 +3,10 @@ import pytest
 
 pytest.importorskip("matplotlib")
 
-from qst.analysis import probabilities
-from qst.evolve import evolve, site_state
-from qst.hamiltonian import perfect_chain
-from qst.plotting import animate, heatmap
+from qst_transfer.analysis import probabilities
+from qst_transfer.evolve import evolve, site_state
+from qst_transfer.hamiltonian import perfect_chain
+from qst_transfer.plotting import animate, heatmap
 
 
 def _data():

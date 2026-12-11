@@ -62,6 +62,14 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+# `deep` tests are excluded by default; run them with `pytest -m deep`.
+addopts = ["--strict-markers", "-m", "not deep"]
+markers = [
+    "slow: takes more than a few seconds",
+    "property: Hypothesis property test (example count set by HYPOTHESIS_PROFILE)",
+    "reference: compares against a closed form, a cited paper or a golden file",
+    "deep: statistical or long-running check; run with `pytest -m deep`",
+]
 
 [tool.ruff]
 line-length = 100

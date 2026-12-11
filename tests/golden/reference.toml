@@ -1,0 +1,22 @@
+# Reference numbers with sources. Do not edit a value to make a test pass.
+
+[zwick2011_fig5]
+source = "Zwick et al., PRA 84, 022311 (2011), Fig. 5, linear spectrum; values read from the figure image (precision about 0.02)"
+note = "Christandl chain, N = 31, uniform relative disorder on all bonds, oracle-phase Bose fidelity at t = pi/lam, mean over devices"
+n = 31
+devices = 1000
+seed = 7
+tolerance = 0.025
+eps = [0.1, 0.2, 0.3, 0.5, 1.0]
+mean_fidelity = [0.96, 0.875, 0.77, 0.60, 0.51]
+
+[zwick2015_scaling]
+source = "Zwick et al., QIC 15, 582 (2015), Table III, linear PST chain, relative disorder: c = 0.21, beta = 2.00"
+note = "mean F = (1 + exp(-c N eps^beta)) / 2; boundary bonds clean (i = 2..N-2); oracle-phase Bose fidelity at t = pi/lam"
+c = 0.21
+beta = 2.0
+devices = 400
+seed = 7
+tolerance = 0.015
+n = [50, 100, 200]
+target_fidelity = [0.9, 0.8]

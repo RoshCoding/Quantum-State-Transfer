@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from os import PathLike
 from pathlib import Path
 
 import numpy as np
@@ -9,7 +10,9 @@ import numpy as np
 try:
     import matplotlib.pyplot as plt
     from matplotlib.animation import FuncAnimation, PillowWriter
+    from matplotlib.axes import Axes
     from matplotlib.colors import PowerNorm
+    from matplotlib.lines import Line2D
 except ImportError as exc:
     raise ImportError(
         "Plotting requires matplotlib; install with: pip install 'qst-transfer[plot]'"
@@ -20,8 +23,18 @@ from .evolve import evolve, site_state
 from .hamiltonian import perfect_chain, uniform_chain
 
 
-def fidelity_plot(P, times, target=-1, ax=None, label=None, mark_pi=False):
-    """Line plot of the probability at one site versus time."""
+def fidelity_plot(
+    P: np.ndarray,
+    times: np.ndarray,
+    target: int = -1,
+    ax: Axes | None = None,
+    label: str | None = None,
+    mark_pi: bool = False,
+) -> Axes:
+    """Line plot of the excitation *probability* at one site versus time.
+
+    Despite the historical name this plots probability, not qubit fidelity.
+    """
     if ax is None:
         _, ax = plt.subplots(figsize=(7, 3.5))
     ax.plot(times, P[:, target], label=label)
@@ -35,7 +48,9 @@ def fidelity_plot(P, times, target=-1, ax=None, label=None, mark_pi=False):
     return ax
 
 
-def heatmap(P, times, ax=None, title=None):
+def heatmap(
+    P: np.ndarray, times: np.ndarray, ax: Axes | None = None, title: str | None = None
+) -> Axes:
     """Image of P: x = site, y = time, color = probability."""
     if ax is None:
         _, ax = plt.subplots(figsize=(6, 5))
@@ -56,7 +71,14 @@ def heatmap(P, times, ax=None, title=None):
     return ax
 
 
-def animate(P, times, out, target=-1, fps=20, step=1):
+def animate(
+    P: np.ndarray,
+    times: np.ndarray,
+    out: str | PathLike[str],
+    target: int = -1,
+    fps: int = 20,
+    step: int = 1,
+) -> None:
     """Save a GIF of the probability along the chain; needs no ffmpeg (uses Pillow)."""
     n = P.shape[1]
     sites = np.arange(n)
@@ -69,7 +91,7 @@ def animate(P, times, out, target=-1, fps=20, step=1):
     ax.set_ylabel("probability")
     ax.legend(loc="upper center")
 
-    def update(k):
+    def update(k: int) -> tuple[Line2D]:
         line.set_ydata(P[k])
         ax.set_title(f"t = {times[k]:.2f}")
         return (line,)
@@ -80,12 +102,23 @@ def animate(P, times, out, target=-1, fps=20, step=1):
     plt.close(fig)
 
 
-def make_figures(outdir="media"):
-    """Regenerate every figure used in the README."""
+def make_figures(
+    outdir: str | PathLike[str] = "media",
+    times: np.ndarray | None = None,
+    anim_times: np.ndarray | None = None,
+) -> None:
+    """Regenerate every figure used in the README.
+
+    ``times`` (heatmaps and line plot) defaults to 1000 steps of 0.02; ``anim_times``
+    (GIFs) defaults to 64 frames of 0.1, which covers the transfer time ``t = pi``.
+    """
     plt.switch_backend("Agg")  # no window; works on servers and CI
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
-    times = np.arange(0, 20, 0.02)
+    if times is None:
+        times = np.arange(1000) * 0.02
+    if anim_times is None:
+        anim_times = np.arange(64) * 0.1
     psi0 = site_state(64)
     P = {
         "uniform": probabilities(evolve(uniform_chain(64), psi0, times)),
@@ -104,7 +137,6 @@ def make_figures(outdir="media"):
     fig.savefig(out / "fidelity.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
-    anim_times = np.arange(0, 6.4, 0.1)  # 64 frames, covers t = pi
     for name, H in (("uniform", uniform_chain(64)), ("perfect", perfect_chain(64))):
         data = probabilities(evolve(H, psi0, anim_times))
         animate(data, anim_times, out / f"{name}.gif", fps=15)

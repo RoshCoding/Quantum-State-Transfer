@@ -6,12 +6,13 @@ import numpy as np
 
 
 def evolve(H: np.ndarray, psi0: np.ndarray, times: np.ndarray) -> np.ndarray:
-    """Evolve ``psi0`` under real-symmetric ``H`` at ``times``.
+    """Evolve ``psi0`` under Hermitian ``H`` at ``times``; returns shape ``(len(times), N)``.
 
-    Computes ``psi(t) = V exp(-i E t) V^H psi0`` via a single eigendecomposition,
-    returning shape ``(len(times), N)``. Because ``H`` is real-symmetric, ``V`` is
-    real-orthogonal and row-major ``(phases * c) @ V.T`` computes ``(V @ ...)``
-    without conjugation.
+    Computes ``psi(t) = V exp(-i E t) V^H psi0`` from one eigendecomposition. Each row
+    is ``V @ (phases * c)``, written for all times at once as ``(phases * c) @ V.T``:
+    a plain transpose because ``V`` itself (not ``V^H``) is applied, so complex
+    Hermitian ``H`` works too. ``eigh`` reads only one triangle of ``H``, so ``H`` must
+    be exactly Hermitian (Phase 2 adds a check).
     """
     w, V = np.linalg.eigh(H)
     c = V.conj().T @ psi0

@@ -1,19 +1,51 @@
 [project]
-name = "qst"
+name = "qst-transfer"
 version = "0.1.0"
 description = "Quantum state transfer on spin chains simulation"
 readme = "README.md"
 authors = [
     { name = "Roshan Venkatesh" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.11"
 dependencies = [
-    "matplotlib>=3.11.2",
-    "numpy>=2.5.5",
-    "scipy>=1.18.1",
+    "numpy>=1.26",
+    "scipy>=1.12",
 ]
 license = "MIT"
 license-files = ["LICENSE"]
+keywords = [
+    "quantum state transfer",
+    "perfect state transfer",
+    "spin chain",
+    "continuous-time quantum walk",
+    "disorder",
+    "robustness",
+    "Monte Carlo",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/RoshCoding/Quantum-State-Transfer"
+Repository = "https://github.com/RoshCoding/Quantum-State-Transfer"
+Issues = "https://github.com/RoshCoding/Quantum-State-Transfer/issues"
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
+graphs = ["networkx>=3.0"]
+io = ["pyyaml>=6", "pyarrow>=14"]
+
+[project.scripts]
+qst = "qst_transfer.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.12.7,<0.13.0"]
@@ -21,15 +53,26 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "pytest>=9.2.0",
-    "ruff>=0.17.6",
+    "pytest>=8.0",
+    "ruff>=0.8",
+    "hypothesis>=6.0",
+    "matplotlib>=3.7",
+    "networkx>=3.0",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+# `deep` tests are excluded by default; run them with `pytest -m deep`.
+addopts = ["--strict-markers", "-m", "not deep"]
+markers = [
+    "slow: takes more than a few seconds",
+    "property: Hypothesis property test (example count set by HYPOTHESIS_PROFILE)",
+    "reference: compares against a closed form, a cited paper or a golden file",
+    "deep: statistical or long-running check; run with `pytest -m deep`",
+]
 
 [tool.ruff]
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "B"]
+select = ["E", "F", "I", "UP", "B", "NPY"]

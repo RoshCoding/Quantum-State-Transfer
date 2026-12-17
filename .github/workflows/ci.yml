@@ -1,20 +1,72 @@
 name: ci
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     env:
       MPLBACKEND: Agg
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
+          python-version: ${{ matrix.python-version }}
       - run: uv sync --locked
       - run: uv run ruff check .
+      - run: uv run ruff format --check .
       - run: uv run pytest
 
+  # Proves the core install works without matplotlib or networkx, and that the
+  # optional plotting module fails with an error that names the fix.
+  core-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.11"
+      - run: uv sync --locked --no-dev
+      - name: Import checks without extras
+        run: |
+          uv run --no-dev python - <<'EOF'
+          import sys
 
+          import qst_transfer
+
+          print(qst_transfer.__version__)
+          assert "qst_transfer.plotting" not in sys.modules
+          assert "matplotlib" not in sys.modules
+          assert "networkx" not in sys.modules
+          try:
+              import qst_transfer.plotting  # noqa: F401
+          except ImportError as exc:
+              assert "qst-transfer[plot]" in str(exc), exc
+          else:
+              raise SystemExit("qst_transfer.plotting imported without matplotlib")
+          EOF
+
+  # Tests the declared dependency floors. UV_RESOLUTION must be set for the whole
+  # job: a flag on `uv sync` alone is undone when `uv run` re-locks with the default.
+  lowest-direct:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      MPLBACKEND: Agg
+      UV_RESOLUTION: lowest-direct
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.11"
+      - run: uv sync
+      - run: uv run python -c "import numpy, scipy; print(numpy.__version__, scipy.__version__)"
+      - run: uv run pytest

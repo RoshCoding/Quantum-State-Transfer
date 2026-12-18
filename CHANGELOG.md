@@ -48,6 +48,11 @@ with named phase corrections, and exact sensitivity to the couplings.
   a `(len(times), N)` array.
 - The README figure `media/fidelity.png` is now `media/probability.png` (it shows
   probability).
+- Ready for PyPI: the README's images and links are absolute URLs (PyPI cannot resolve
+  paths inside the repository), and it installs with `pip install qst-transfer`. Metadata
+  adds the `Operating System :: OS Independent` classifier and a changelog URL. CI builds
+  the sdist as well as the wheel and checks both with `twine check --strict`.
+- `CITATION.cff`, so GitHub offers a citation for the repository.
 
 ### Deprecated
 - `plotting.fidelity_plot`: it always plotted probability. Use `probability_plot`; the old

@@ -6,7 +6,7 @@ Exact simulation of a single quantum excitation hopping along a 1D chain or any 
 Units: hbar = 1, so energies are in 1/time. Compares a uniform chain with the
 "perfect state transfer" chain of Christandl et al.
 
-![heatmap perfect](media/heatmap_perfect.png)
+![heatmap perfect](https://raw.githubusercontent.com/RoshCoding/Quantum-State-Transfer/main/media/heatmap_perfect.png)
 
 ## Physics
 - The state starts on site 0. The Hamiltonian is a real-symmetric tridiagonal
@@ -29,21 +29,29 @@ Units: hbar = 1, so energies are in 1/time. Compares a uniform chain with the
 | Uniform (N=64, J=10) | about 0.37 | t = 3.4 |
 | Perfect (N=64, lam=1) | 1.0 | t = pi |
 
-![last-site probability versus time](media/probability.png)
-![uniform heatmap](media/heatmap_uniform.png)
-![perfect animation](media/perfect.gif)
-![uniform animation](media/uniform.gif)
+![last-site probability versus time](https://raw.githubusercontent.com/RoshCoding/Quantum-State-Transfer/main/media/probability.png)
+![uniform heatmap](https://raw.githubusercontent.com/RoshCoding/Quantum-State-Transfer/main/media/heatmap_uniform.png)
+![perfect animation](https://raw.githubusercontent.com/RoshCoding/Quantum-State-Transfer/main/media/perfect.gif)
+![uniform animation](https://raw.githubusercontent.com/RoshCoding/Quantum-State-Transfer/main/media/uniform.gif)
 
-## Install and run
+## Install
 ```bash
-git clone git@github.com:RoshCoding/Quantum-State-Transfer.git
+pip install qst-transfer              # core: NumPy and SciPy only
+pip install "qst-transfer[plot]"      # adds matplotlib, for figures
+pip install "qst-transfer[graphs]"    # adds networkx, for from_networkx
+qst --chain perfect --dt 0.01 --steps 400   # command-line tool
+```
+Python 3.11 or newer. The examples, tests and documentation are in the
+[GitHub repository](https://github.com/RoshCoding/Quantum-State-Transfer).
+
+From source, with [uv](https://docs.astral.sh/uv/):
+```bash
+git clone https://github.com/RoshCoding/Quantum-State-Transfer.git
 cd Quantum-State-Transfer
-uv sync                            # core + dev (including plot & graphs extras)
-uv sync --all-extras               # install all optional extras
-# pip install 'qst-transfer[plot]' # once published to PyPI
+uv sync                                  # core + dev (including plot & graphs extras)
 uv run qst --chain perfect --dt 0.01 --steps 400
-uv run python -m qst_transfer.plotting  # regenerate figures in media/
-uv run pytest                      # run the tests
+uv run python -m qst_transfer.plotting   # regenerate figures in media/
+uv run pytest                            # run the tests
 ```
 
 ## Use from Python
@@ -82,7 +90,7 @@ print(P[0, -1])  # 1.0: opposite corners at t = pi / (2 J)
 
 Units, index conventions, the dense and sparse backends and the hopping convention
 (`J (XX + YY)` versus `(J / 2)(XX + YY)`) are described in
-[docs/conventions.md](docs/conventions.md).
+[docs/conventions.md](https://github.com/RoshCoding/Quantum-State-Transfer/blob/main/docs/conventions.md).
 
 ## Disorder ensembles
 Real devices are built with errors, and each device is one random draw. The package
@@ -114,15 +122,15 @@ and loss for small chains. Best transfer probability of a 64-site Christandl cha
 
 Perfect transfer is sharp: a 3 % coupling error already pushes the yield below 100 %,
 and 10 % destroys it. Small errors cost transfer quadratically (doubling `sigma` from 0.01
-to 0.02 multiplies the median loss by 3.9). `examples/noise_sweep.py` runs the full sweep
-from `examples/noise_sweep.toml`, caches each ensemble and writes a CSV and this figure:
+to 0.02 multiplies the median loss by 3.9). [`examples/noise_sweep.py`](https://github.com/RoshCoding/Quantum-State-Transfer/blob/main/examples/noise_sweep.py) runs the full sweep
+from [`examples/noise_sweep.toml`](https://github.com/RoshCoding/Quantum-State-Transfer/blob/main/examples/noise_sweep.toml), caches each ensemble and writes a CSV and this figure:
 
-![median, 5th percentile and yield versus coupling error](media/noise_sweep.png)
+![median, 5th percentile and yield versus coupling error](https://raw.githubusercontent.com/RoshCoding/Quantum-State-Transfer/main/media/noise_sweep.png)
 
 ## Qubit fidelity
 Sending a qubit is not the same as moving an excitation. The receiver gets the qubit's
 state with the transfer amplitude's phase on it, so every fidelity names a phase
-correction and a readout time (`docs/conventions.md`):
+correction and a readout time ([`docs/conventions.md`](https://github.com/RoshCoding/Quantum-State-Transfer/blob/main/docs/conventions.md)):
 
 ```python
 import numpy as np
@@ -157,9 +165,9 @@ phase correction the infidelity is about a third of the probability loss. For co
 disorder the fixed (nominal) correction is almost as good as knowing each device's
 phase, because the chain's symmetry fixes the arrival phase.
 
-![probability and qubit fidelity versus coupling error](media/fidelity_sweep.png)
+![probability and qubit fidelity versus coupling error](https://raw.githubusercontent.com/RoshCoding/Quantum-State-Transfer/main/media/fidelity_sweep.png)
 
-`examples/fidelity_sweep.py` draws this figure, and `examples/zwick_comparison.py`
+[`examples/fidelity_sweep.py`](https://github.com/RoshCoding/Quantum-State-Transfer/blob/main/examples/fidelity_sweep.py) draws this figure, and [`examples/zwick_comparison.py`](https://github.com/RoshCoding/Quantum-State-Transfer/blob/main/examples/zwick_comparison.py)
 compares the mean infidelity of 16- to 128-site chains with the scaling law of Zwick et
 al. (QIC 15, 582, 2015). `FidelityAtTime` also takes `dephasing=` and `loss=` rates: a
 qubit dephasing time of 20 us (`qst.dephasing_rate(20.0)`) lowers the clean 64-site

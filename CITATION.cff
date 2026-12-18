@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "qst-transfer: exact simulation of quantum state transfer on spin chains and networks"
+type: software
+authors:
+  - family-names: Venkatesh
+    given-names: Roshan
+version: 0.3.0
+license: MIT
+repository-code: "https://github.com/RoshCoding/Quantum-State-Transfer"
+url: "https://github.com/RoshCoding/Quantum-State-Transfer"
+abstract: >-
+  Exact simulation of one excitation on a spin chain or network (XX or tight-binding
+  model), with seeded disorder ensembles, interval statistics, dephasing and loss,
+  qubit fidelity with named phase corrections, and exact sensitivity to the couplings.
+keywords:
+  - quantum state transfer
+  - perfect state transfer
+  - spin chain
+  - continuous-time quantum walk
+  - disorder
+  - robustness

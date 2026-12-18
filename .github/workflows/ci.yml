@@ -23,6 +23,51 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
 
+  # Reproduces the published disorder results (Zwick 2011, 2015); excluded from the default suite.
+  reference:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.11"
+      - run: uv sync --locked
+      - run: uv run pytest -m deep
+
+  # Builds the wheel, installs it alone in a fresh venv, checks what it ships and pulls in,
+  # and runs the console script.
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.11"
+      - run: uv build --wheel -o dist
+      - name: Wheel ships only qst_transfer
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import sys, zipfile
+
+          tops = sorted({n.split("/")[0] for n in zipfile.ZipFile(sys.argv[1]).namelist()})
+          bad = [t for t in tops if not (t == "qst_transfer" or t.startswith("qst_transfer-"))]
+          assert not bad, f"wheel ships unexpected top-level entries: {bad}"
+          print("wheel contents:", tops)
+          EOF
+      - name: Install into a fresh venv and run the console script
+        run: |
+          uv venv -p 3.11 wheel-venv
+          uv pip install --python wheel-venv/bin/python dist/*.whl
+          site=$(wheel-venv/bin/python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+          extra=$(ls "$site" | grep -v -E '\.dist-info$|^_|^__pycache__$|\.pth$|^(numpy|numpy\.libs|scipy|scipy\.libs|qst_transfer)$' || true)
+          if [ -n "$extra" ]; then echo "unexpected packages installed: $extra"; exit 1; fi
+          out=$(wheel-venv/bin/qst -n 16 --chain perfect --dt 0.01 --steps 400)
+          echo "$out"
+          echo "$out" | grep -qx 'peak P(site -1) = 0.999990 at t = 3.140'
+
   # Proves the core install works without matplotlib or networkx, and that the
   # optional plotting module and from_networkx fail with an error that names the fix.
   core-only:

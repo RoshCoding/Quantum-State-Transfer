@@ -54,6 +54,8 @@ def lindblad_generator(
     ``gamma_i delta_ij - (gamma_i + gamma_j)/2 - (kappa_i + kappa_j)/2``.
     Rates are scalars or per-site arrays.
     """
+    if not sp.issparse(H):
+        H = np.asarray(H)
     n = _size(H)
     g = _rates(dephasing, n, "dephasing")
     k = _rates(loss, n, "loss")
@@ -81,6 +83,8 @@ def evolve_open(
     evolution steps ``expm_multiply`` through them in sorted order). ``check=True``
     rejects a non-Hermitian or non-finite H, as :func:`evolve` does.
     """
+    if not sp.issparse(H):
+        H = np.asarray(H)
     n = _size(H)
     if check:
         _check_hermitian(H)

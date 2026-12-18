@@ -111,3 +111,10 @@ def test_summary_fields_agree_with_the_parts():
         "threshold", "yield", "yield_lo", "yield_hi", "rim1", "adjusted_rim",
     ]  # fmt: skip
     assert row["yield_lo"] == s.yield_ci[0]
+
+
+@pytest.mark.parametrize("func", [bootstrap_ci, rim, summary, lambda v: yield_above(v, 0.5)])
+def test_non_finite_values_are_rejected(func):
+    """A failed device (NaN) must not silently count as below the threshold."""
+    with pytest.raises(ValueError, match="finite"):
+        func([0.9, np.nan, 0.8])

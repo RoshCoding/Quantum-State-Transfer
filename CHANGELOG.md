@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to `qst-transfer`. Versions follow the git tags (`v0.1.0`, ...).
+
+## [0.2.0] - 2026-12-17
+
+Transfer on any network, sparse evolution for large systems, and unit conversions.
+
+### Added
+- **Graph builders** (`qst_transfer.graphs`, also at top level): `from_edges` (the general
+  builder), `path_graph`, `ring_graph`, `grid_graph` (site `(x, y)` is `x + lx * y`),
+  `balanced_tree`, `hypercube_graph`, and `from_networkx`, which returns the node order with
+  the matrix so labels map to rows. `from_edges` rejects out-of-range endpoints, self-loops,
+  pairs listed twice and complex weights.
+- **Dense or sparse matrices:** every builder, including `perfect_chain` and
+  `uniform_chain`, returns a dense array by default and a `scipy.sparse.csr_array` with
+  `sparse=True`.
+- **Sparse evolution:** `evolve(H, psi0, times, backend="auto" | "dense" | "sparse")`. The
+  sparse backend steps `expm_multiply` between the requested times, so any time grid
+  works. `"auto"` uses it for a sparse `H` with more than `SPARSE_CUTOFF = 1500` sites,
+  a value measured with `scripts/bench_backends.py`.
+- **Hermitian check:** `evolve(..., check=True)` rejects a non-Hermitian or non-finite `H`
+  instead of silently reading one triangle.
+- **Units** (`qst_transfer.units`): `mhz`, `ghz` (to rad/us, including the `2 pi`), `ns`,
+  `to_ns`.
+- `perfect_couplings(n, lam)`: the Christandl couplings as an array.
+- `ring_reference(n, coupling, t)`: exact probabilities on a ring, from the Bessel
+  solution of the infinite line wrapped around the ring.
+- `docs/conventions.md`: model, the factor 2 between hopping amplitude and `J (XX + YY)`,
+  units, adjacency versus Laplacian, indexing, backends and randomness.
+- Tests (40 to 150 in the default suite): exact transfer on rings, the 4-site ring,
+  hypercubes, Christandl grids and trees; uniform grids against products of Bessel chains;
+  exact ring revivals (n = 3, 4, 6); dense against sparse evolution; Hypothesis property
+  tests on random graphs; the time `peak_transfer` reports; and the CLI output time grid.
+- CI jobs `reference` (runs the paper-reference tests, `pytest -m deep`) and `wheel`
+  (builds the wheel, installs it alone in a fresh environment, checks that it pulls in
+  only numpy and scipy, and runs the `qst` command).
+
+### Changed
+- `add_coupling_noise` perturbs every bond (every non-zero off-diagonal entry) of any
+  graph, dense or sparse, instead of only `(i, i + 1)`. Chains get exactly the same random
+  numbers as in 0.1.0, so seeded results are unchanged. A chain bond that is exactly zero
+  no longer consumes a random number.
+- `add_barrier` and `add_coupling_noise` return the same kind of matrix they are given.
+- `evolve` accepts a scalar time, and times in any order, repeated or negative.
+
+### Fixed
+- `add_coupling_noise` and `add_barrier` kept the type of an integer matrix, so an integer
+  `H` silently received no coupling noise and a dense integer `H` had its barrier height
+  truncated (present since 0.1.0). Integer input is now converted to float.
+
+## [0.1.0] - 2026-12-17
+
+First packaged release: the earlier scripts (tag `v1.1`) as an installable, tested package.
+
+### Changed (breaking, from v1.1)
+- Distribution `qst-transfer`, import package `qst_transfer` (was `qst`, which would clash
+  with the unrelated PyPI package `QST` on case-insensitive filesystems). Run the CLI as
+  `qst` or `python -m qst_transfer`.
+- `add_coupling_noise(H, sigma, rng=...)` replaces `seed=`; `rng` takes an int, a
+  `Generator`, a `SeedSequence` or `None`.
+- Python 3.11 or newer (was 3.14 only); core dependencies numpy >= 1.26 and scipy >= 1.12.
+- The placeholder `hello()` is removed.
+
+### Added
+- Chain builders `uniform_chain`, `perfect_chain`, `add_barrier`, `add_coupling_noise`;
+  `evolve`, `site_state`, `probabilities`, `peak_transfer`, `bessel_reference`.
+- Optional plotting (`qst-transfer[plot]`), never imported by the core package.
+- CLI argument validation (exit code 2 with a message) and the `--n` long form.
+- `examples/noise_sweep.py`, a seeded coupling-disorder sweep writing a CSV.
+- 40 default tests (norm, perfect transfer, Bessel agreement, agreement with the original
+  C code, CLI), property tests of Kay's perfect-transfer conditions, and deep tests
+  reproducing Zwick et al. (2011, 2015).
+- CI on Python 3.11 to 3.14, a core-only install check and a test at the dependency floors.

@@ -37,8 +37,8 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest -m deep
 
-  # Builds the wheel, installs it alone in a fresh venv, checks what it ships and pulls in,
-  # and runs the console script.
+  # Builds the sdist and wheel, checks that their metadata renders on PyPI, installs the
+  # wheel alone in a fresh venv, checks what it ships and pulls in, and runs the console script.
   wheel:
     runs-on: ubuntu-latest
     steps:
@@ -46,7 +46,10 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
-      - run: uv build --wheel -o dist
+      - run: uv build -o dist
+      - name: Metadata and README render on PyPI
+        # readme-renderer[md] makes twine render the Markdown README instead of skipping it.
+        run: uvx --with "readme-renderer[md]" twine check --strict dist/*
       - name: Wheel ships only qst_transfer
         run: |
           python3 - dist/*.whl <<'EOF'

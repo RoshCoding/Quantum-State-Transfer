@@ -49,3 +49,41 @@ probability = [1.000, 0.842, 0.606, 0.224, 0.030]
 n_large = 64
 gamma_large = 0.1
 probability_large = 0.779
+
+[fidelity_sweep_table]
+source = "Reference run from the version 0.3 planning notes (Dec 2026), made before this implementation; how it was computed is not recorded and it is not a published result. Recomputed 2026-12-17 with QuTiP 5.4 sesolve, separate noise code and Bose's formula written out: every value agrees to its rounding (largest difference 4.8e-5)"
+note = "Christandl chain N = 64, lam = 1; relative Gaussian coupling disorder on all bonds; devices from SeedSequence(7).spawn(200); medians, rounded to 4 decimals. Readout at t = pi except the last column (best time on t = 0, 0.01, ..., 6.4 with the oracle phase); the nominal correction is the clean chain's transit phase, pi/2"
+n = 64
+devices = 200
+seed = 7
+t_read = 3.141592653589793
+t_max = 6.4
+dt = 0.01
+tolerance = 0.002
+sigma = [0.01, 0.03, 0.1]
+probability = [0.9935, 0.9427, 0.5074]
+fidelity_none = [0.6656, 0.6571, 0.5846]
+fidelity_nominal = [0.9978, 0.9808, 0.8220]
+fidelity_best_oracle = [0.9979, 0.9816, 0.8316]
+
+[uniform_chain_fidelity]
+source = "Reference run from the version 0.3 planning notes (Dec 2026), made before this implementation. Recomputed 2026-12-17 with QuTiP 5.4 sesolve: 0.3663 at t = 3.398, 0.7628, 0.5610"
+note = "Uniform chain N = 64, J = 10, on-site energy 0; values at the time of the largest last-site probability on t = 0, 0.001, ..., 5; rounded to 3 decimals"
+n = 64
+coupling = 10.0
+dt = 0.001
+t_max = 5.0
+tolerance = 1e-3
+probability = 0.366
+fidelity_oracle = 0.763
+fidelity_none = 0.561
+
+[zwick_finding]
+source = "Finding from the version 0.3 planning notes (REVIEW_AND_PLAN 6.1): 0.116 with 300 devices, seed 7. Second-order theory gives 0.120 (expected_drop of the oracle fidelity at t = pi, divided by N eps^2 / 3)"
+note = "Christandl chain N = 64, uniform relative disorder of half-width eps on all bonds, mean oracle-phase Bose fidelity at t = pi; mean(1 - F) / (N eps^2) must lie in [low, high]. Not a theorem: a regression check on a seeded finding"
+n = 64
+devices = 300
+seed = 7
+eps = [0.01, 0.02]
+low = 0.10
+high = 0.15

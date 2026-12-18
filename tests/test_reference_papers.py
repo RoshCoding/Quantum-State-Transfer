@@ -66,3 +66,37 @@ def test_zwick2015_scaling_law_linear_relative(n, target):
     eps = (-np.log(2 * target - 1) / (g["c"] * n)) ** (1 / g["beta"])
     got = mean_disordered_fidelity(n, eps, g["devices"], g["seed"], clean_ends=True)
     assert got == pytest.approx(target, abs=g["tolerance"])
+
+
+# The same published values through the package API: Coupling (uniform, half-width eps,
+# so sigma = eps / sqrt 3), run_ensemble and FidelityAtTime(pi, "oracle"). The devices
+# differ from the helper's above (another random stream), so both paths are checked.
+
+
+def package_mean_fidelity(n: int, eps: float, devices: int, seed: int, clean_ends: bool) -> float:
+    exclude = ((0, 1), (n - 2, n - 1)) if clean_ends else ()
+    disorder = q.Coupling(eps / np.sqrt(3), dist="uniform", exclude=exclude)
+    metric = q.FidelityAtTime(np.pi, phase="oracle")
+    values = q.run_ensemble(q.perfect_chain(n), disorder, metric, devices, seed, workers=4)
+    return float(values.mean())
+
+
+@pytest.mark.parametrize(
+    ("eps", "expected"),
+    list(
+        zip(GOLDEN["zwick2011_fig5"]["eps"], GOLDEN["zwick2011_fig5"]["mean_fidelity"], strict=True)
+    ),
+)
+def test_zwick2011_fig5_through_fidelity_metric(eps, expected):
+    g = GOLDEN["zwick2011_fig5"]
+    got = package_mean_fidelity(g["n"], eps, g["devices"], g["seed"], clean_ends=False)
+    assert got == pytest.approx(expected, abs=g["tolerance"])
+
+
+@pytest.mark.parametrize("n", GOLDEN["zwick2015_scaling"]["n"])
+@pytest.mark.parametrize("target", GOLDEN["zwick2015_scaling"]["target_fidelity"])
+def test_zwick2015_scaling_law_through_fidelity_metric(n, target):
+    g = GOLDEN["zwick2015_scaling"]
+    eps = (-np.log(2 * target - 1) / (g["c"] * n)) ** (1 / g["beta"])
+    got = package_mean_fidelity(n, eps, g["devices"], g["seed"], clean_ends=True)
+    assert got == pytest.approx(target, abs=g["tolerance"])

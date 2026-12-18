@@ -24,8 +24,26 @@ from .hamiltonian import (
     perfect_couplings,
     uniform_chain,
 )
-from .metrics import TransferPeak
-from .open_system import evolve_open, lindblad_generator, populations
+from .metrics import (
+    FidelityAtTime,
+    FidelityPeak,
+    ProbabilityAtTime,
+    TransferPeak,
+    amplitude,
+    arrival_window,
+    average_fidelity,
+    refine_peak,
+    transfer_probability,
+    transit_phase,
+)
+from .open_system import evolve_open, lindblad_generator, populations, vacuum_coherence
+from .sensitivity import (
+    amplitude_gradient,
+    edge_list,
+    expected_drop,
+    fidelity_gradient,
+    probability_gradient,
+)
 from .stats import EnsembleSummary, bootstrap_ci, rim, summary, wilson_interval, yield_above
 from .units import dephasing_rate, ghz, loss_rate, mhz, ns, to_ns
 
@@ -38,18 +56,28 @@ __all__ = [
     "Compose",
     "Coupling",
     "EnsembleSummary",
+    "FidelityAtTime",
+    "FidelityPeak",
     "OnSite",
+    "ProbabilityAtTime",
     "TransferPeak",
     "__version__",
     "add_barrier",
     "add_coupling_noise",
+    "amplitude",
+    "amplitude_gradient",
+    "arrival_window",
+    "average_fidelity",
     "balanced_tree",
     "bessel_reference",
     "bootstrap_ci",
     "cached_ensemble",
     "dephasing_rate",
+    "edge_list",
     "evolve",
     "evolve_open",
+    "expected_drop",
+    "fidelity_gradient",
     "from_edges",
     "from_networkx",
     "ghz",
@@ -65,6 +93,8 @@ __all__ = [
     "perfect_couplings",
     "populations",
     "probabilities",
+    "probability_gradient",
+    "refine_peak",
     "rim",
     "ring_graph",
     "ring_reference",
@@ -72,8 +102,11 @@ __all__ = [
     "site_state",
     "summary",
     "to_ns",
+    "transfer_probability",
+    "transit_phase",
     "uniform_chain",
     "unit_noise",
+    "vacuum_coherence",
     "wilson_interval",
     "yield_above",
 ]

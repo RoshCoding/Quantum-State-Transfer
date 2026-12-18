@@ -6,7 +6,13 @@ pytest.importorskip("matplotlib")
 from qst_transfer.analysis import probabilities
 from qst_transfer.evolve import evolve, site_state
 from qst_transfer.hamiltonian import perfect_chain
-from qst_transfer.plotting import animate, heatmap, make_figures
+from qst_transfer.plotting import (
+    animate,
+    fidelity_plot,
+    heatmap,
+    make_figures,
+    probability_plot,
+)
 
 
 def _data():
@@ -31,8 +37,18 @@ def test_make_figures_custom_grids(tmp_path):
     expected = {
         "heatmap_uniform.png",
         "heatmap_perfect.png",
-        "fidelity.png",
+        "probability.png",
         "uniform.gif",
         "perfect.gif",
     }
     assert expected <= {p.name for p in tmp_path.iterdir()}
+
+
+def test_probability_plot_and_deprecated_alias():
+    P, t = _data()
+    ax = probability_plot(P, t, label="perfect", mark_pi=True)
+    assert ax.get_ylabel() == "probability at target site"
+    np.testing.assert_array_equal(ax.lines[0].get_ydata(), P[:, -1])
+    with pytest.warns(DeprecationWarning, match="probability_plot"):
+        old = fidelity_plot(P, t, target=3)
+    np.testing.assert_array_equal(old.lines[0].get_ydata(), P[:, 3])

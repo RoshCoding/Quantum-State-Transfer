@@ -160,3 +160,25 @@ def test_noise_complex_hermitian_stays_hermitian():
     H[0, 1], H[1, 0] = 1j, -1j
     out = add_coupling_noise(H, 0.1, rng=4)
     assert np.array_equal(out, out.conj().T)
+
+
+@pytest.mark.parametrize("sparse", [False, True])
+def test_integer_matrix_is_promoted_not_truncated(sparse):
+    """Integer input used to keep its dtype, so noise vanished and 0.5 barriers became 0."""
+    H_int = np.array([[0, 2, 0], [2, 0, 2], [0, 2, 0]])
+    H_float = H_int.astype(float)
+    wrap = sp.csr_array if sparse else np.asarray
+    dense = (lambda M: M.toarray()) if sparse else np.asarray
+    noisy = add_coupling_noise(wrap(H_int), 0.3, rng=1)
+    assert dense(noisy).dtype == np.float64
+    assert np.array_equal(dense(noisy), dense(add_coupling_noise(wrap(H_float), 0.3, rng=1)))
+    assert not np.array_equal(dense(noisy), H_float)
+    barrier = add_barrier(wrap(H_int), 0, 0.5)
+    assert dense(barrier).dtype == np.float64
+    assert dense(barrier)[0, 0] == 0.5
+
+
+def test_complex_matrix_stays_complex():
+    H = perfect_chain(4).astype(complex)
+    assert add_barrier(H, 1, 0.5).dtype == np.complex128
+    assert add_coupling_noise(H, 0.1, rng=3).dtype == np.complex128

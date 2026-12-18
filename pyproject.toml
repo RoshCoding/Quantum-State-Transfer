@@ -59,6 +59,7 @@ dev = [
     "hypothesis>=6.0",
     "matplotlib>=3.7",
     "networkx>=3.0",
+    "mypy>=2.0",
 ]
 
 [tool.pytest.ini_options]
@@ -77,3 +78,14 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "NPY"]
+
+[tool.mypy]
+files = ["src/qst_transfer"]
+python_version = "3.11"
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+# scipy and networkx ship no type information; treat them as untyped.
+[[tool.mypy.overrides]]
+module = ["scipy", "scipy.*", "networkx"]
+ignore_missing_imports = true

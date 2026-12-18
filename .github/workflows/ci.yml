@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -14,6 +16,8 @@ jobs:
       MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
@@ -23,6 +27,20 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
 
+  # Type-checks the package (settings in pyproject.toml; it ships py.typed).
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.11"
+      - run: uv sync --locked
+      - run: uv run mypy
+
   # Reproduces the published disorder results (Zwick 2011, 2015); excluded from the default suite.
   reference:
     runs-on: ubuntu-latest
@@ -30,6 +48,8 @@ jobs:
       MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
@@ -43,6 +63,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
@@ -77,6 +99,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
@@ -117,6 +141,8 @@ jobs:
       UV_RESOLUTION: lowest-direct
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true

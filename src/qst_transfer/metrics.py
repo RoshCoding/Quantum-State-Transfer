@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import floor, isfinite
+from typing import Literal
 
 import numpy as np
 import scipy.sparse as sp
@@ -43,7 +44,7 @@ __all__ = [
 ]
 
 
-def _check_phase(phase: object) -> float | str | None:
+def _check_phase(phase: object) -> float | Literal["oracle"] | None:
     """Return ``phase`` normalized (floats as ``float``), or raise for an invalid mode."""
     if phase is None:
         return None
@@ -93,7 +94,7 @@ def average_fidelity(
     z = np.asarray(f, dtype=complex)
     if mode is None:
         g = z.real
-    elif mode == "oracle":
+    elif isinstance(mode, str):  # "oracle"
         g = np.abs(z)
     else:
         g = (z * np.exp(-1j * mode)).real
@@ -304,9 +305,9 @@ class FidelityAtTime:
         n = H.shape[0]
         _check_sites(n, self.source, self.target)
         psi0 = site_state(n, self.source)
-        rates = {"dephasing": self.dephasing, "loss": self.loss}
-        rho = evolve_open(H, psi0, [self.t], **rates)[0]
-        c = vacuum_coherence(H, psi0, [self.t], **rates)[0, self.target]
+        rho = evolve_open(H, psi0, [self.t], dephasing=self.dephasing, loss=self.loss)[0]
+        c = vacuum_coherence(H, psi0, [self.t], dephasing=self.dephasing, loss=self.loss)
+        c = c[0, self.target]
         P = rho[self.target, self.target].real
         return float(average_fidelity(c, self.phase, population=P))
 

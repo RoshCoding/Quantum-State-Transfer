@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 import pytest
 import scipy.sparse as sp
@@ -149,3 +151,21 @@ def test_cache_key_is_exact_to_the_last_float_bit(tmp_path):
 def test_cache_key_rejects_models_it_cannot_encode():
     with pytest.raises(TypeError, match="cannot build a cache key"):
         _cache_key(H16, Coupling(0.05), lambda H: 0.0, 8, 2)
+
+
+def test_cache_key_tells_none_bool_int_float_and_complex_apart():
+    """A user-defined metric may hold any of these; equal-looking values are distinct keys."""
+
+    @dataclass(frozen=True)
+    class Custom:
+        value: object
+
+        def __call__(self, H):
+            return 0.0
+
+    values = [None, False, True, 0, 1, 0.0, 1.0, 0j, 1j, 1 + 0j, "1", (1,)]
+    keys = {_cache_key(H16, Coupling(0.05), Custom(v), 8, 2) for v in values}
+    assert len(keys) == len(values)
+    assert _cache_key(H16, Coupling(0.05), Custom(np.complex128(1j)), 8, 2) == _cache_key(
+        H16, Coupling(0.05), Custom(1j), 8, 2
+    )

@@ -1,0 +1,97 @@
+name: publish
+# Uploads a tagged release to TestPyPI or PyPI. Runs only when started by hand
+# (Actions tab, "publish", "Run workflow"): never on a push, tag or release.
+# Uses PyPI trusted publishing, so no token is stored: each index must list this
+# repository, this file (publish.yml) and the environment named below as a publisher.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish, e.g. v0.3.0"
+        required: true
+        type: string
+      index:
+        description: "Where to upload"
+        required: true
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions: {}
+
+jobs:
+  # Builds from the tag and checks it before anything is uploaded.
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.11"
+      - name: Tag is a release of main and matches the package version
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a release tag: $TAG"; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main || { echo "$TAG is not on main"; exit 1; }
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          [ "$TAG" = "v$version" ] || { echo "tag $TAG does not match version $version"; exit 1; }
+      - run: uv build -o dist
+      - name: Metadata and README render on PyPI
+        run: uvx --with "readme-renderer[md]" twine check --strict dist/*
+      - name: The wheel installs and reports the tagged version
+        run: |
+          uv venv -p 3.11 check-venv
+          uv pip install --python check-venv/bin/python dist/*.whl
+          check-venv/bin/python -c "import sys, qst_transfer; assert qst_transfer.__version__ == sys.argv[1], qst_transfer.__version__" "${TAG#v}"
+          check-venv/bin/qst --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # Uploads the files the build job checked. The environment's protection rules on
+  # GitHub (for example, required reviewers) apply before this job starts.
+  upload:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.index }}
+      url: ${{ inputs.index == 'pypi' && 'https://pypi.org/p/qst-transfer' || 'https://test.pypi.org/p/qst-transfer' }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        if: inputs.index == 'testpypi'
+        with:
+          repository-url: https://test.pypi.org/legacy/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        if: inputs.index == 'pypi'
+
+  # Attaches the same files to the GitHub release (PyPI uploads only).
+  attach:
+    needs: upload
+    if: inputs.index == 'pypi'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY"

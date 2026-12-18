@@ -24,17 +24,11 @@ import scipy.sparse as sp
 from numpy.typing import ArrayLike
 from scipy.sparse.linalg import expm_multiply
 
+from ._matrix import square_size
 from ._types import MatrixLike
 from .evolve import _check_hermitian
 
 __all__ = ["evolve_open", "lindblad_generator", "populations", "vacuum_coherence"]
-
-
-def _size(H: MatrixLike) -> int:
-    shape = H.shape if sp.issparse(H) else np.shape(H)
-    if len(shape) != 2 or shape[0] != shape[1]:
-        raise ValueError(f"H must be a square matrix, got shape {shape}")
-    return int(shape[0])
 
 
 def _rates(rate: ArrayLike, n: int, name: str) -> np.ndarray:
@@ -60,7 +54,7 @@ def lindblad_generator(
     """
     if not sp.issparse(H):
         H = np.asarray(H)
-    n = _size(H)
+    n = square_size(H)
     g = _rates(dephasing, n, "dephasing")
     k = _rates(loss, n, "loss")
     Hs = sp.csr_array(H, dtype=np.result_type(H.dtype, np.complex128))
@@ -89,7 +83,7 @@ def evolve_open(
     """
     if not sp.issparse(H):
         H = np.asarray(H)
-    n = _size(H)
+    n = square_size(H)
     if check:
         _check_hermitian(H)
     rho = np.asarray(rho0)
@@ -145,7 +139,7 @@ def vacuum_coherence(
     """
     if not sp.issparse(H):
         H = np.asarray(H)
-    n = _size(H)
+    n = square_size(H)
     if check:
         _check_hermitian(H)
     psi = np.asarray(psi0)

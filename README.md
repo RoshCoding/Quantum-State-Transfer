@@ -52,6 +52,7 @@ uv sync                                  # core + dev (including plot & graphs e
 uv run qst --chain perfect --dt 0.01 --steps 400
 uv run python -m qst_transfer.plotting   # regenerate figures in media/
 uv run pytest                            # run the tests
+uv run mypy                              # type-check the package
 ```
 
 ## Use from Python

@@ -15,7 +15,7 @@ from typing import Literal
 import numpy as np
 import scipy.sparse as sp
 
-from ._matrix import float_dtype
+from ._matrix import float_dtype, square_size
 from ._types import DisorderModel, MatrixLike, RngLike, SparseH
 
 __all__ = ["Compose", "Coupling", "OnSite", "unit_noise"]
@@ -48,14 +48,6 @@ def _check_sigma_dist(sigma: object, dist: object) -> float:
     if dist not in _DISTS:
         raise ValueError(f"dist must be one of {_DISTS}, got {dist!r}")
     return s
-
-
-def _square_size(H: MatrixLike) -> int:
-    """Return N for an N x N matrix, or raise ``ValueError``."""
-    shape = H.shape if sp.issparse(H) else np.shape(H)
-    if len(shape) != 2 or shape[0] != shape[1]:
-        raise ValueError(f"H must be a square matrix, got shape {shape}")
-    return int(shape[0])
 
 
 @dataclass(frozen=True)
@@ -109,7 +101,7 @@ class Coupling:
 
     def __call__(self, H: MatrixLike, rng: RngLike = None) -> np.ndarray | SparseH:
         """Return a disordered copy of H, drawing from ``rng``."""
-        n = _square_size(H)
+        n = square_size(H)
         gen = np.random.default_rng(rng)
         if sp.issparse(H):
             return self._sparse(H, gen, n)
@@ -161,7 +153,7 @@ class OnSite:
 
     def __call__(self, H: MatrixLike, rng: RngLike = None) -> np.ndarray | SparseH:
         """Return a copy of H with disordered on-site energies, drawing from ``rng``."""
-        n = _square_size(H)
+        n = square_size(H)
         xi = unit_noise(rng, n, self.dist)
         if sp.issparse(H):
             csr = sp.csr_array(H, dtype=float_dtype(H), copy=True)

@@ -128,6 +128,16 @@ def test_sensitivity_rejects_complex_and_non_symmetric_h():
         amplitude_gradient(perfect_chain(4), 1.0, target=4)
     with pytest.raises(ValueError, match="edges"):
         amplitude_gradient(perfect_chain(4), 1.0, edges=[(0, 4)])
+    with pytest.raises(ValueError, match="square"):
+        amplitude_gradient(np.zeros((3, 4)), 1.0)
+
+
+def test_oracle_gradient_is_undefined_where_the_amplitude_vanishes():
+    """At t = 0 the far-end amplitude is 0 (to round-off), where |f| has no derivative."""
+    with pytest.raises(ValueError, match="f = 0"):
+        fidelity_gradient(perfect_chain(4), 0.0, "oracle")
+    F, dF = fidelity_gradient(perfect_chain(4), 0.0, None)  # the other modes are defined
+    assert F == 0.5 and np.all(dF == 0)
 
 
 @pytest.mark.parametrize("n", [8, 64])
@@ -177,6 +187,8 @@ def test_expected_drop_coefficients_and_options():
     assert expected_drop(H0, ProbabilityAtTime(np.pi), 0.0) == 0.0
     with pytest.raises(ValueError, match="not a bond"):
         expected_drop(H0, ProbabilityAtTime(np.pi), 0.1, exclude=[(0, 2)])
+    with pytest.raises(ValueError, match="out of range"):
+        expected_drop(H0, ProbabilityAtTime(np.pi), 0.1, exclude=[(0, 16)])
     with pytest.raises(ValueError, match="h must"):
         expected_drop(H0, ProbabilityAtTime(np.pi), 0.1, h=0.0)
     with pytest.raises(ValueError, match="sigma"):

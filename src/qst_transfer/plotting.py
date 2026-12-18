@@ -81,7 +81,7 @@ def heatmap(
         P,
         aspect="auto",
         origin="lower",
-        extent=[-0.5, n - 0.5, times[0], times[-1]],
+        extent=(-0.5, n - 0.5, float(times[0]), float(times[-1])),
         norm=PowerNorm(gamma=0.5, vmin=0, vmax=1),
         cmap="viridis",
     )
@@ -120,7 +120,7 @@ def animate(
 
     anim = FuncAnimation(fig, update, frames=range(0, len(times), step), blit=False)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    anim.save(out, writer=PillowWriter(fps=fps))
+    anim.save(str(out), writer=PillowWriter(fps=fps))
     plt.close(fig)
 
 

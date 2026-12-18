@@ -1,6 +1,6 @@
 [project]
 name = "qst-transfer"
-version = "0.2.0"
+version = "0.3.0.dev0"
 description = "Exact simulation of quantum state transfer on spin chains and networks"
 readme = "README.md"
 authors = [

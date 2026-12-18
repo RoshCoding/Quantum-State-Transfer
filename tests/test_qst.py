@@ -1,6 +1,7 @@
 """This file is for testing to ensure that the physics is working properly."""
 
 import numpy as np
+import pytest
 from scipy.linalg import expm
 from scipy.special import comb
 
@@ -53,6 +54,14 @@ def test_peak_transfer_reports_value_and_time_of_maximum():
     assert peak_transfer(P, times) == (0.6, 1.0)
     assert peak_transfer(P, times, target=1) == (0.7, 0.5)
     assert peak_transfer(P, times, target=0) == (1.0, 0.0)
+
+
+def test_peak_transfer_rejects_mismatched_shapes():
+    times = np.arange(4) * 0.5
+    with pytest.raises(ValueError, match="P must have shape"):
+        peak_transfer(np.ones(4), times)  # one site's column, not the (times, N) array
+    with pytest.raises(ValueError, match="P must have shape"):
+        peak_transfer(np.ones((3, 2)), times)
 
 
 def test_perfect_chain_binomial_law():

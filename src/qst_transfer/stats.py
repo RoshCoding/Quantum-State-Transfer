@@ -30,10 +30,15 @@ _BOOT_CHUNK = 4_000_000  # resampled values held in memory at once
 
 
 def _sample(values: ArrayLike) -> np.ndarray:
-    """Return ``values`` as a non-empty 1-D float array, or raise ``ValueError``."""
+    """Return ``values`` as a non-empty, finite 1-D float array, or raise ``ValueError``.
+
+    NaN would otherwise pass silently (a NaN device counts as below every threshold).
+    """
     x = np.asarray(values, dtype=float).ravel()
     if x.size == 0:
         raise ValueError("values must not be empty")
+    if not np.all(np.isfinite(x)):
+        raise ValueError(f"values must be finite; {int(np.sum(~np.isfinite(x)))} are NaN or inf")
     return x
 
 

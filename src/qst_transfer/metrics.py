@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from math import floor, isfinite
 
 import numpy as np
+import scipy.sparse as sp
 
 from ._types import MatrixLike
 from .evolve import evolve, site_state
@@ -48,6 +49,8 @@ class TransferPeak:
 
     def __call__(self, H: MatrixLike) -> float:
         """Return the best sampled probability of finding the excitation on ``target``."""
+        if not sp.issparse(H):
+            H = np.asarray(H)
         n = H.shape[0]
         for name, site in (("source", self.source), ("target", self.target)):
             if not -n <= site < n:

@@ -26,6 +26,12 @@ Seeded disorder ensembles with interval statistics, and dephasing and loss.
 ### Changed
 - `add_coupling_noise(H, sigma, rng)` is now `Coupling(sigma)(H, rng)`, with the same
   random numbers as before.
+- `perfect_chain`, `perfect_couplings` and `uniform_chain` reject a size that is not an
+  integer of at least 1 (a float size used to be accepted, and `uniform_chain(0)` failed
+  with an unclear NumPy error). `peak_transfer` names the expected shape when `P` is not
+  a `(len(times), N)` array.
+- The development version is `0.3.0.dev0`, so an install from `dev` is not mistaken for
+  the 0.2.0 release.
 
 ## [0.2.0] - 2026-12-17
 

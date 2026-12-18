@@ -92,6 +92,27 @@ def test_noise_stream_matches_v010_on_chains(n, seed):
         )
 
 
+@pytest.mark.parametrize(
+    ("build", "n", "error"),
+    [
+        (perfect_chain, 0, ValueError),
+        (uniform_chain, 0, ValueError),
+        (perfect_couplings, -1, ValueError),
+        (perfect_chain, 4.0, TypeError),
+        (uniform_chain, 4.5, TypeError),
+        (perfect_chain, True, TypeError),
+    ],
+)
+def test_chain_size_must_be_a_positive_integer(build, n, error):
+    with pytest.raises(error, match="n must"):
+        build(n)
+
+
+def test_chain_size_accepts_numpy_integers():
+    assert np.array_equal(perfect_chain(np.int64(5)), perfect_chain(5))
+    assert uniform_chain(1).shape == (1, 1)
+
+
 def test_perfect_couplings_values():
     n, lam = 6, 0.8
     j = np.arange(1, n)

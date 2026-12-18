@@ -22,7 +22,13 @@ def bessel_reference(n_sites: int, coupling: float, t: float) -> np.ndarray:
 
 
 def peak_transfer(P: np.ndarray, times: np.ndarray, target: int = -1) -> tuple[float, float]:
-    """Return ``(max_probability, time_of_max)`` at ``target`` over ``times``."""
+    """Return ``(max_probability, time_of_max)`` at ``target`` over ``times``.
+
+    ``P`` has shape ``(len(times), N)``, as returned by :func:`probabilities`.
+    """
+    P = np.asarray(P)
+    if P.ndim != 2 or P.shape[0] != len(times):
+        raise ValueError(f"P must have shape (len(times), N) = ({len(times)}, N), got {P.shape}")
     k = int(np.argmax(P[:, target]))
     return float(P[k, target]), float(times[k])
 

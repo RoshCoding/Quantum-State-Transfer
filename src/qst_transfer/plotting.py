@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from os import PathLike
 from pathlib import Path
 
@@ -23,7 +24,7 @@ from .evolve import evolve, site_state
 from .hamiltonian import perfect_chain, uniform_chain
 
 
-def fidelity_plot(
+def probability_plot(
     P: np.ndarray,
     times: np.ndarray,
     target: int = -1,
@@ -31,9 +32,9 @@ def fidelity_plot(
     label: str | None = None,
     mark_pi: bool = False,
 ) -> Axes:
-    """Line plot of the excitation *probability* at one site versus time.
+    """Line plot of the excitation probability at one site versus time.
 
-    Despite the historical name this plots probability, not qubit fidelity.
+    This is a probability, not a qubit fidelity: see :func:`qst_transfer.average_fidelity`.
     """
     if ax is None:
         _, ax = plt.subplots(figsize=(7, 3.5))
@@ -46,6 +47,27 @@ def fidelity_plot(
     if label or mark_pi:
         ax.legend()
     return ax
+
+
+def fidelity_plot(
+    P: np.ndarray,
+    times: np.ndarray,
+    target: int = -1,
+    ax: Axes | None = None,
+    label: str | None = None,
+    mark_pi: bool = False,
+) -> Axes:
+    """Deprecated alias of :func:`probability_plot` (it always plotted probability).
+
+    Will be removed in version 0.4.
+    """
+    warnings.warn(
+        "fidelity_plot plots probability, not fidelity; use probability_plot instead "
+        "(fidelity_plot will be removed in version 0.4)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return probability_plot(P, times, target, ax, label, mark_pi)
 
 
 def heatmap(
@@ -132,9 +154,9 @@ def make_figures(
 
     fig, ax = plt.subplots(figsize=(7, 3.5))
     for name, data in P.items():
-        fidelity_plot(data, times, ax=ax, label=name)
+        probability_plot(data, times, ax=ax, label=name)
     ax.axvline(np.pi, color="gray", linestyle="--", linewidth=1)
-    fig.savefig(out / "fidelity.png", dpi=150, bbox_inches="tight")
+    fig.savefig(out / "probability.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     for name, H in (("uniform", uniform_chain(64)), ("perfect", perfect_chain(64))):

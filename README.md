@@ -27,7 +27,7 @@ Units: hbar = 1, so energies are in 1/time. Compares a uniform chain with the
 | Uniform (N=64, J=10) | about 0.37 | t = 3.4 |
 | Perfect (N=64, lam=1) | 1.0 | t = pi |
 
-![last-site probability versus time](media/fidelity.png)
+![last-site probability versus time](media/probability.png)
 ![uniform heatmap](media/heatmap_uniform.png)
 ![perfect animation](media/perfect.gif)
 ![uniform animation](media/uniform.gif)

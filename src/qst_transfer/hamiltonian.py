@@ -80,6 +80,11 @@ def perfect_chain(n: int = 64, lam: float = 1.0, *, sparse: bool = False) -> np.
     return _chain(perfect_couplings(n, lam), sparse=sparse)
 
 
+def _float_dtype(H: MatrixLike) -> np.dtype:
+    """Return H's dtype promoted to at least float64, so integer input cannot truncate."""
+    return np.result_type(H.dtype if sp.issparse(H) else np.asarray(H).dtype, np.float64)
+
+
 def _site_index(site: int, n: int) -> int:
     """Normalize a possibly negative site index, raising ``IndexError`` like NumPy."""
     if not -n <= site < n:
@@ -88,13 +93,16 @@ def _site_index(site: int, n: int) -> int:
 
 
 def add_barrier(H: MatrixLike, site: int, height: float) -> np.ndarray | SparseH:
-    """Return a copy of H with an on-site potential barrier added at ``site``."""
+    """Return a copy of H with an on-site potential barrier added at ``site``.
+
+    Integer H is promoted to float (complex stays complex), so the height is never truncated.
+    """
     if sp.issparse(H):
         n = H.shape[0]
         i = _site_index(site, n)
         bump = sp.csr_array(([float(height)], ([i], [i])), shape=H.shape)
-        return sp.csr_array(H + bump)
-    out = np.array(H, copy=True)
+        return sp.csr_array(sp.csr_array(H, dtype=_float_dtype(H)) + bump)
+    out = np.array(H, dtype=_float_dtype(H), copy=True)
     out[site, site] += height
     return out
 
@@ -107,10 +115,11 @@ def add_coupling_noise(H: MatrixLike, sigma: float, rng: RngLike = None) -> np.n
     and mirrored (conjugated) to the lower triangle, so H stays exactly Hermitian and the
     diagonal and sparsity pattern are unchanged. For a chain this is the same random
     stream as v0.1.0; a chain bond that is exactly zero no longer consumes a draw.
+    Integer H is promoted to float (complex stays complex) before the bonds are scaled.
     """
     if sp.issparse(H):
         return _sparse_coupling_noise(H, sigma, rng)
-    out = np.array(H, copy=True)
+    out = np.array(H, dtype=_float_dtype(H), copy=True)
     if sigma == 0:
         return out
     gen = np.random.default_rng(rng)
@@ -124,7 +133,7 @@ def add_coupling_noise(H: MatrixLike, sigma: float, rng: RngLike = None) -> np.n
 
 def _sparse_coupling_noise(H: MatrixLike, sigma: float, rng: RngLike) -> SparseH:
     """Sparse branch of :func:`add_coupling_noise`; same bond order and stream as dense."""
-    csr = sp.csr_array(H, copy=True)
+    csr = sp.csr_array(H, dtype=_float_dtype(H), copy=True)
     csr.sum_duplicates()  # also sorts indices, so COO below is in row-major order
     if sigma == 0:
         return csr

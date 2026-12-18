@@ -42,7 +42,6 @@ Issues = "https://github.com/RoshCoding/Quantum-State-Transfer/issues"
 [project.optional-dependencies]
 plot = ["matplotlib>=3.7"]
 graphs = ["networkx>=3.0"]
-io = ["pyyaml>=6", "pyarrow>=14"]
 
 [project.scripts]
 qst = "qst_transfer.cli:main"

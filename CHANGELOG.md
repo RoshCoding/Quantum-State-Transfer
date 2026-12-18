@@ -4,7 +4,8 @@ All notable changes to `qst-transfer`. Versions follow the git tags (`v0.1.0`, .
 
 ## [Unreleased]
 
-Seeded disorder ensembles with interval statistics, and dephasing and loss.
+Seeded disorder ensembles with interval statistics, dephasing and loss, qubit fidelity
+with named phase corrections, and exact sensitivity to the couplings.
 
 ### Added
 - **Disorder models** (`qst_transfer.disorder`): `Coupling` (relative or absolute, Gaussian
@@ -22,6 +23,21 @@ Seeded disorder ensembles with interval statistics, and dephasing and loss.
   `units.loss_rate` (`1 / T1`).
 - `examples/noise_sweep.py` now reads `examples/noise_sweep.toml`, caches its ensembles,
   reports intervals, yield and RIM, and draws `media/noise_sweep.png`.
+- **Qubit fidelity** (`qst_transfer.metrics`): `amplitude`, `transfer_probability`,
+  `average_fidelity` (Bose's Bloch average with phase mode `None`, a fixed angle, or
+  `"oracle"`), `transit_phase`, `refine_peak` and `arrival_window`; metrics
+  `ProbabilityAtTime`, `FidelityAtTime` (optionally with dephasing and loss) and
+  `FidelityPeak`.
+- **Open systems:** `vacuum_coherence`, the coherence with the empty chain that a qubit
+  fidelity under dephasing and loss needs.
+- **Sensitivity** (`qst_transfer.sensitivity`): `edge_list`, exact per-bond
+  `amplitude_gradient`, `probability_gradient` and `fidelity_gradient`, and
+  `expected_drop`, the second-order mean loss of any metric under small relative coupling
+  disorder.
+- `examples/fidelity_sweep.py` (probability against three qubit-fidelity readouts) and
+  `examples/zwick_comparison.py` (mean infidelity against `N eps^2`, with the Zwick et al.
+  2015 fit), with `media/fidelity_sweep.png` and `media/zwick_comparison.png`.
+- `plotting.probability_plot`.
 
 ### Changed
 - `add_coupling_noise(H, sigma, rng)` is now `Coupling(sigma)(H, rng)`, with the same
@@ -32,6 +48,12 @@ Seeded disorder ensembles with interval statistics, and dephasing and loss.
   a `(len(times), N)` array.
 - The development version is `0.3.0.dev0`, so an install from `dev` is not mistaken for
   the 0.2.0 release.
+- The README figure `media/fidelity.png` is now `media/probability.png` (it shows
+  probability).
+
+### Deprecated
+- `plotting.fidelity_plot`: it always plotted probability. Use `probability_plot`; the old
+  name warns and will be removed in 0.4.
 
 ## [0.2.0] - 2026-12-17
 

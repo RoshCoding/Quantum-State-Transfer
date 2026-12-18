@@ -68,3 +68,53 @@ def test_bootstrap_interval_covers_the_mean_at_about_the_nominal_rate():
         lo, hi = q.bootstrap_ci(x, n_boot=1000, rng=r)
         hits += lo <= 0.0 <= hi
     assert 0.90 <= hits / reps <= 0.99
+
+
+FID = GOLDEN["fidelity_sweep_table"]
+UNIFORM = GOLDEN["uniform_chain_fidelity"]
+FINDING = GOLDEN["zwick_finding"]
+
+
+@pytest.mark.reference
+@pytest.mark.parametrize("row", range(len(FID["sigma"])))
+def test_fidelity_sweep_table(row):
+    g = FID
+    H0 = q.perfect_chain(g["n"])
+    alpha0 = q.transit_phase(H0, g["t_read"])
+    metrics = {
+        "probability": q.ProbabilityAtTime(g["t_read"]),
+        "fidelity_none": q.FidelityAtTime(g["t_read"]),
+        "fidelity_nominal": q.FidelityAtTime(g["t_read"], alpha0),
+        "fidelity_best_oracle": q.FidelityPeak(g["t_max"], g["dt"], "oracle"),
+    }
+    for name, metric in metrics.items():
+        values = q.run_ensemble(H0, q.Coupling(g["sigma"][row]), metric, g["devices"], g["seed"])
+        assert np.median(values) == pytest.approx(g[name][row], abs=g["tolerance"]), name
+
+
+@pytest.mark.reference
+def test_uniform_chain_probability_and_fidelity():
+    g = UNIFORM
+    H = q.uniform_chain(g["n"], g["coupling"], onsite=0.0)
+    times = np.arange(0, g["t_max"], g["dt"])
+    f = q.amplitude(q.evolve(H, q.site_state(g["n"]), times))
+    k = int(np.argmax(np.abs(f) ** 2))
+    assert abs(f[k]) ** 2 == pytest.approx(g["probability"], abs=g["tolerance"])
+    assert q.average_fidelity(f[k], "oracle") == pytest.approx(
+        g["fidelity_oracle"], abs=g["tolerance"]
+    )
+    assert q.average_fidelity(f[k]) == pytest.approx(g["fidelity_none"], abs=g["tolerance"])
+
+
+@pytest.mark.parametrize("eps", FINDING["eps"])
+def test_zwick_finding_infidelity_per_n_eps_squared(eps):
+    g = FINDING
+    values = q.run_ensemble(
+        q.perfect_chain(g["n"]),
+        q.Coupling(eps / np.sqrt(3), dist="uniform"),
+        q.FidelityAtTime(np.pi, "oracle"),
+        g["devices"],
+        g["seed"],
+    )
+    ratio = np.mean(1 - values) / (g["n"] * eps**2)
+    assert g["low"] <= ratio <= g["high"]

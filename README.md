@@ -1,7 +1,7 @@
 # Quantum State Transfer
 ![ci](https://github.com/RoshCoding/Quantum-State-Transfer/actions/workflows/ci.yml/badge.svg)
 
-Exact simulation of a single quantum excitation hopping along a 1D chain
+Exact simulation of a single quantum excitation hopping along a 1D chain or any network
 (a tight-binding model, equivalent to one excitation in an XX spin chain).
 Units: hbar = 1, so energies are in 1/time. Compares a uniform chain with the
 "perfect state transfer" chain of Christandl et al.
@@ -59,13 +59,39 @@ P = qst.probabilities(qst.evolve(H, qst.site_state(64, 0), times))
 print(qst.peak_transfer(P, times))  # about (0.99996, 3.14)
 ```
 
+## Graphs
+The same code runs on any network: rings, grids, trees, hypercubes, your own edge list,
+or a networkx graph. Builders return dense arrays, or sparse matrices with `sparse=True`
+for large systems; `evolve` handles both.
+
+```python
+import numpy as np
+import qst_transfer as qst
+
+J = qst.perfect_couplings(8)  # Christandl couplings along each direction
+H = qst.grid_graph(8, 8, jx=J, jy=J)  # site (x, y) has index x + 8 * y
+P = qst.probabilities(qst.evolve(H, qst.site_state(64, 0), np.pi))
+print(P[0, -1])  # 1.0: corner to opposite corner at t = pi
+
+H = qst.hypercube_graph(10, sparse=True)  # 1024 sites
+P = qst.probabilities(qst.evolve(H, qst.site_state(1024, 0), np.pi / 2))
+print(P[0, -1])  # 1.0: opposite corners at t = pi / (2 J)
+```
+
+Units, index conventions, the dense and sparse backends and the hopping convention
+(`J (XX + YY)` versus `(J / 2)(XX + YY)`) are described in
+[docs/conventions.md](docs/conventions.md).
+
 ## Testing
 The tests check norm conservation, perfect transfer at t = pi, the binomial site
 distribution of the Christandl chain, agreement with the analytic Bessel-function
 solution of the uniform chain, Hamiltonian noise/barrier invariants, CLI
 reproducibility and argument validation, plotting helpers, evolution of complex
 Hermitian matrices against `scipy.linalg.expm`, and agreement with the output of the
-original C code.
+original C code. Graph tests compare with exact results: rings against the wrapped
+Bessel solution, perfect transfer on the 4-site ring, hypercubes and Christandl grids,
+uniform grids as products of chains, trees as weighted chains, and dense against sparse
+evolution. Property tests (Hypothesis) check these invariants on random graphs.
 
 ## History and credits
 The original C + LAPACK version is preserved at tag `v1.0-cosmos`, originally developed in the UC Davis COSMOS program (with the guidance of Prof. Scalettar).

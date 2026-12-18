@@ -65,3 +65,11 @@ def test_evolve_complex_hermitian_matches_expm():
     psi_t = evolve(H, site_state(6, 2), times)
     for t, row in zip(times, psi_t, strict=True):
         assert np.allclose(row, expm(-1j * t * H) @ site_state(6, 2), atol=1e-12)
+
+
+def test_public_api_exports_resolve():
+    import qst_transfer
+
+    for name in qst_transfer.__all__:
+        assert hasattr(qst_transfer, name), name
+    assert len(qst_transfer.__all__) == len(set(qst_transfer.__all__))

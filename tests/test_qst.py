@@ -40,6 +40,21 @@ def test_uniform_never_transfers_well():
     assert peak_transfer(P, t)[0] < 0.5
 
 
+def test_peak_transfer_reports_value_and_time_of_maximum():
+    times = np.array([0.0, 0.5, 1.0, 1.5])
+    P = np.array(
+        [
+            [1.0, 0.0, 0.0],
+            [0.2, 0.7, 0.1],
+            [0.1, 0.3, 0.6],
+            [0.5, 0.1, 0.4],
+        ]
+    )
+    assert peak_transfer(P, times) == (0.6, 1.0)
+    assert peak_transfer(P, times, target=1) == (0.7, 0.5)
+    assert peak_transfer(P, times, target=0) == (1.0, 0.0)
+
+
 def test_perfect_chain_binomial_law():
     n = 12
     times = np.array([0.4, 1.3, 2.2, 3.0])
@@ -65,3 +80,11 @@ def test_evolve_complex_hermitian_matches_expm():
     psi_t = evolve(H, site_state(6, 2), times)
     for t, row in zip(times, psi_t, strict=True):
         assert np.allclose(row, expm(-1j * t * H) @ site_state(6, 2), atol=1e-12)
+
+
+def test_public_api_exports_resolve():
+    import qst_transfer
+
+    for name in qst_transfer.__all__:
+        assert hasattr(qst_transfer, name), name
+    assert len(qst_transfer.__all__) == len(set(qst_transfer.__all__))

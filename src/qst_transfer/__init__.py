@@ -23,6 +23,7 @@ from .hamiltonian import (
     perfect_couplings,
     uniform_chain,
 )
+from .metrics import TransferPeak
 from .stats import EnsembleSummary, bootstrap_ci, rim, summary, wilson_interval, yield_above
 from .units import ghz, mhz, ns, to_ns
 
@@ -36,6 +37,7 @@ __all__ = [
     "Coupling",
     "EnsembleSummary",
     "OnSite",
+    "TransferPeak",
     "__version__",
     "add_barrier",
     "add_coupling_noise",

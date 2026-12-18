@@ -80,6 +80,9 @@ def test_cli_long_n_flag(capsys):
         ["--target", "-65"],
         ["--barrier-site", "100"],
         ["--noise", "-0.1"],
+        ["--noise", "nan"],  # used to pass both checks and run without noise
+        ["--dt", "inf"],
+        ["--barrier-site", "3", "--barrier-height", "inf"],
     ],
 )
 def test_cli_rejects_invalid_arguments(bad, capsys):
@@ -87,3 +90,12 @@ def test_cli_rejects_invalid_arguments(bad, capsys):
         main(bad)
     assert exc.value.code == 2
     assert "must be" in capsys.readouterr().err
+
+
+def test_cli_version(capsys):
+    from qst_transfer import __version__
+
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out.strip() == f"qst {__version__}"

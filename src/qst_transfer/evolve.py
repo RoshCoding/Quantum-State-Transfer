@@ -9,6 +9,7 @@ import scipy.sparse as sp
 from numpy.typing import ArrayLike
 from scipy.sparse.linalg import expm_multiply
 
+from ._matrix import as_dense
 from ._types import MatrixLike
 
 __all__ = ["SPARSE_CUTOFF", "evolve", "site_state"]
@@ -117,7 +118,7 @@ def evolve(
         backend = "sparse" if is_sparse and n > SPARSE_CUTOFF else "dense"
     if backend == "sparse":
         return _evolve_sparse(sp.csr_array(H), psi0, times)
-    return _evolve_dense(H.toarray() if is_sparse else H, psi0, times)
+    return _evolve_dense(as_dense(H), psi0, times)
 
 
 def site_state(n: int, site: int = 0) -> np.ndarray:

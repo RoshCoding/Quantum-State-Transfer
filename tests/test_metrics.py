@@ -210,13 +210,21 @@ def test_refine_peak_edge_cases():
     t = np.array([0.0, 1.0, 2.0])
     assert refine_peak([3.0, 2.0, 1.0], t) == (3.0, 0.0)  # maximum at the start
     assert refine_peak([1.0, 2.0, 3.0], t) == (3.0, 2.0)  # at the end
-    assert refine_peak([1.0, 1.0, 1.0], t) == (1.0, 0.0)  # flat: zero denominator
+    assert refine_peak([1.0, 1.0, 1.0], t) == (1.0, 0.0)  # flat: the first sample is the maximum
+    # An interior maximum whose slopes underflow to zero is not strictly concave: raw sample.
+    assert refine_peak([0.0, 5e-324, 5e-324], [0.0, 1e300, 2e300]) == (5e-324, 1e300)
     assert refine_peak([5.0], [0.3]) == (5.0, 0.3)
     value, peak = refine_peak([0.0, 1.0, 0.0], [0.0, 1.0, 3.0])  # uneven spacing
     # Parabola through (0,0), (1,1), (3,0): y = -t^2/2 + 3t/2, maximum 9/8 at t = 3/2.
     assert (value, peak) == pytest.approx((9 / 8, 1.5))
     with pytest.raises(ValueError, match="increasing"):
         refine_peak([0.0, 1.0, 0.0], [0.0, 2.0, 1.0])
+    with pytest.raises(ValueError, match="same non-zero length"):
+        refine_peak([0.0, 1.0], t)
+    with pytest.raises(ValueError, match="same non-zero length"):
+        refine_peak([], [])
+    with pytest.raises(ValueError, match="finite"):
+        refine_peak([0.0, np.nan, 0.0], t)
 
 
 @pytest.mark.reference

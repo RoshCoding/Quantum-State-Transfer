@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from math import isfinite
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +14,10 @@ from .hamiltonian import add_barrier, add_coupling_noise, perfect_chain, uniform
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from . import __version__
+
     p = argparse.ArgumentParser(prog="qst", description="Quantum state transfer on a chain")
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("--chain", choices=["uniform", "perfect"], default="perfect")
     p.add_argument("-n", "--n", type=int, default=64, help="number of sites (at least 2)")
     p.add_argument("--dt", type=float, default=0.1, help="time step")
@@ -24,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=None, help="random seed for noise")
     p.add_argument("--barrier-site", type=int, default=None, help="site of an on-site barrier")
     p.add_argument("--barrier-height", type=float, default=0.0, help="barrier energy")
-    p.add_argument("-o", type=Path, default=None, help="Write probabilities to this file")
+    p.add_argument("-o", type=Path, default=None, help="write probabilities to this file")
     return p
 
 
@@ -36,8 +40,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(f"-n must be at least 2, got {n}")
     if args.steps < 1:
         parser.error(f"--steps must be at least 1, got {args.steps}")
-    if not args.dt > 0:
-        parser.error(f"--dt must be positive, got {args.dt}")
+    if not (isfinite(args.dt) and args.dt > 0):
+        parser.error(f"--dt must be positive and finite, got {args.dt}")
     # Sites accept Python-style negative indices (-1 is the last site).
     for flag, site in (
         ("--start", args.start),
@@ -46,8 +50,10 @@ def main(argv: list[str] | None = None) -> None:
     ):
         if site is not None and not -n <= site < n:
             parser.error(f"{flag} must be in [-{n}, {n - 1}] for n={n}, got {site}")
-    if args.noise < 0:
-        parser.error(f"--noise must be non-negative, got {args.noise}")
+    if not (isfinite(args.noise) and args.noise >= 0):
+        parser.error(f"--noise must be non-negative and finite, got {args.noise}")
+    if not isfinite(args.barrier_height):
+        parser.error(f"--barrier-height must be finite, got {args.barrier_height}")
 
     H = perfect_chain(args.n) if args.chain == "perfect" else uniform_chain(args.n)
     if args.barrier_site is not None:

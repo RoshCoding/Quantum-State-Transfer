@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TypeAlias
 
 import numpy as np
@@ -16,3 +17,9 @@ MatrixLike: TypeAlias = np.ndarray | sparray | spmatrix
 
 SparseH: TypeAlias = csr_array
 """The sparse type every builder returns with ``sparse=True``."""
+
+DisorderModel: TypeAlias = Callable[[MatrixLike, Generator], MatrixLike]
+"""A disorder model: ``model(H, rng)`` returns a perturbed copy of H drawn from ``rng``."""
+
+Metric: TypeAlias = Callable[[MatrixLike], float]
+"""A figure of merit for one device: ``metric(H)`` returns a float."""

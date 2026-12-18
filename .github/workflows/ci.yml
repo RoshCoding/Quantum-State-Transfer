@@ -24,7 +24,7 @@ jobs:
       - run: uv run pytest
 
   # Proves the core install works without matplotlib or networkx, and that the
-  # optional plotting module fails with an error that names the fix.
+  # optional plotting module and from_networkx fail with an error that names the fix.
   core-only:
     runs-on: ubuntu-latest
     steps:
@@ -51,6 +51,12 @@ jobs:
               assert "qst-transfer[plot]" in str(exc), exc
           else:
               raise SystemExit("qst_transfer.plotting imported without matplotlib")
+          try:
+              qst_transfer.from_networkx(None)
+          except ImportError as exc:
+              assert "qst-transfer[graphs]" in str(exc), exc
+          else:
+              raise SystemExit("from_networkx ran without networkx")
           EOF
 
   # Tests the declared dependency floors. UV_RESOLUTION must be set for the whole

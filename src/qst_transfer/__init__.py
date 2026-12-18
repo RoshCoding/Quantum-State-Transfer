@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from importlib.metadata import PackageNotFoundError, version
+from importlib.metadata import PackageNotFoundError as _PackageNotFoundError
+from importlib.metadata import version as _version
 
 from .analysis import bessel_reference, peak_transfer, probabilities, ring_reference
 from .disorder import Compose, Coupling, OnSite, unit_noise
@@ -48,8 +49,8 @@ from .stats import EnsembleSummary, bootstrap_ci, rim, summary, wilson_interval,
 from .units import dephasing_rate, ghz, loss_rate, mhz, ns, to_ns
 
 try:
-    __version__ = version("qst-transfer")
-except PackageNotFoundError:
+    __version__ = _version("qst-transfer")
+except _PackageNotFoundError:
     __version__ = "0+unknown"
 
 __all__ = [

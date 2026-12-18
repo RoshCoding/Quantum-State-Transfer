@@ -55,6 +55,14 @@ with named phase corrections, and exact sensitivity to the couplings.
 - `CITATION.cff`, so GitHub offers a citation for the repository.
 - The README explains `RIM_1` and the adjusted RIM and lists its references: Bose,
   Kay, Zwick et al., Khalid et al. and O'Neil et al. next to Christandl et al.
+- The command line has `qst --version`, and rejects a non-finite `--dt`, `--noise` or
+  `--barrier-height` with exit code 2 (`--noise nan` used to run without noise; `inf`
+  values ended in a traceback).
+- Type annotations are checked with mypy in CI. Every builder has an overload for a
+  plain `bool` `sparse` argument, so `path_graph(n, sparse=flag)` type-checks.
+- `.github/workflows/publish.yml` uploads a release tag to TestPyPI or PyPI with
+  trusted publishing. It runs only when started by hand, and checks that the tag is on
+  `main` and matches the package version before uploading.
 
 ### Deprecated
 - `plotting.fidelity_plot`: it always plotted probability. Use `probability_plot`; the old

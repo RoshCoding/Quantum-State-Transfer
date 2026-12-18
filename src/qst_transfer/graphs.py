@@ -73,6 +73,15 @@ def from_edges(
     *,
     sparse: Literal[True],
 ) -> SparseH: ...
+@overload
+def from_edges(
+    n: int,
+    edges: ArrayLike,
+    weights: ArrayLike | None = ...,
+    onsite: ArrayLike | None = ...,
+    *,
+    sparse: bool,
+) -> np.ndarray | SparseH: ...
 def from_edges(
     n: int,
     edges: ArrayLike,
@@ -142,6 +151,8 @@ def path_graph(
 ) -> np.ndarray: ...
 @overload
 def path_graph(n: int, couplings: ArrayLike = ..., *, sparse: Literal[True]) -> SparseH: ...
+@overload
+def path_graph(n: int, couplings: ArrayLike = ..., *, sparse: bool) -> np.ndarray | SparseH: ...
 def path_graph(n: int, couplings: ArrayLike = 1.0, *, sparse: bool = False) -> np.ndarray | SparseH:
     """Open chain of ``n`` sites; ``couplings`` is a scalar or the n-1 bond values in order."""
     n = _check_count(n, 1, "n")
@@ -153,6 +164,8 @@ def path_graph(n: int, couplings: ArrayLike = 1.0, *, sparse: bool = False) -> n
 def ring_graph(n: int, coupling: float = ..., *, sparse: Literal[False] = ...) -> np.ndarray: ...
 @overload
 def ring_graph(n: int, coupling: float = ..., *, sparse: Literal[True]) -> SparseH: ...
+@overload
+def ring_graph(n: int, coupling: float = ..., *, sparse: bool) -> np.ndarray | SparseH: ...
 def ring_graph(n: int, coupling: float = 1.0, *, sparse: bool = False) -> np.ndarray | SparseH:
     """Closed ring of ``n >= 3`` sites with uniform ``coupling`` (site n-1 bonds to site 0)."""
     n = _check_count(n, 3, "n")
@@ -168,6 +181,10 @@ def grid_graph(
 def grid_graph(
     lx: int, ly: int, jx: ArrayLike = ..., jy: ArrayLike = ..., *, sparse: Literal[True]
 ) -> SparseH: ...
+@overload
+def grid_graph(
+    lx: int, ly: int, jx: ArrayLike = ..., jy: ArrayLike = ..., *, sparse: bool
+) -> np.ndarray | SparseH: ...
 def grid_graph(
     lx: int, ly: int, jx: ArrayLike = 1.0, jy: ArrayLike = 1.0, *, sparse: bool = False
 ) -> np.ndarray | SparseH:
@@ -195,6 +212,10 @@ def balanced_tree(
 def balanced_tree(
     branching: int, depth: int, coupling: float = ..., *, sparse: Literal[True]
 ) -> SparseH: ...
+@overload
+def balanced_tree(
+    branching: int, depth: int, coupling: float = ..., *, sparse: bool
+) -> np.ndarray | SparseH: ...
 def balanced_tree(
     branching: int, depth: int, coupling: float = 1.0, *, sparse: bool = False
 ) -> np.ndarray | SparseH:
@@ -217,6 +238,8 @@ def hypercube_graph(
 ) -> np.ndarray: ...
 @overload
 def hypercube_graph(d: int, coupling: float = ..., *, sparse: Literal[True]) -> SparseH: ...
+@overload
+def hypercube_graph(d: int, coupling: float = ..., *, sparse: bool) -> np.ndarray | SparseH: ...
 def hypercube_graph(d: int, coupling: float = 1.0, *, sparse: bool = False) -> np.ndarray | SparseH:
     """``d``-dimensional hypercube on ``2**d`` sites; sites whose bit strings differ in one bit
     are coupled. Opposite corners (0 and ``2**d - 1``) transfer perfectly at ``pi / (2 J)``."""
@@ -248,6 +271,15 @@ def from_networkx(
     *,
     sparse: Literal[True],
 ) -> tuple[SparseH, list[Any]]: ...
+@overload
+def from_networkx(
+    G: nx.Graph,
+    weight: str | None = ...,
+    nodelist: Sequence[Hashable] | None = ...,
+    onsite: str | ArrayLike | None = ...,
+    *,
+    sparse: bool,
+) -> tuple[np.ndarray | SparseH, list[Any]]: ...
 def from_networkx(
     G: nx.Graph,
     weight: str | None = "weight",

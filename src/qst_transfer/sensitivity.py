@@ -26,8 +26,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 import numpy as np
-import scipy.sparse as sp
 
+from ._matrix import as_dense
 from ._types import MatrixLike, Metric, Phase
 from .evolve import _check_hermitian
 from .metrics import _check_phase, average_fidelity
@@ -45,7 +45,7 @@ Edges = tuple[np.ndarray, np.ndarray]
 
 def _real_symmetric(H: MatrixLike) -> np.ndarray:
     """H as a dense real symmetric float array; complex or non-symmetric H raises."""
-    A = H.toarray() if sp.issparse(H) else np.asarray(H)
+    A = as_dense(H)
     if A.ndim != 2 or A.shape[0] != A.shape[1]:
         raise ValueError(f"H must be a square matrix, got shape {A.shape}")
     if np.iscomplexobj(A):
@@ -62,7 +62,7 @@ def edge_list(H: MatrixLike) -> Edges:
 
     This is the order in which :class:`qst_transfer.Coupling` draws its noise.
     """
-    A = H.toarray() if sp.issparse(H) else np.asarray(H)
+    A = as_dense(H)
     rows, cols = np.nonzero(np.triu(A, 1))
     return rows, cols
 
@@ -139,15 +139,16 @@ def fidelity_gradient(
 
     ``dF = dg/3 + Re(conj(f) df)/3``, with ``dg = Re df`` (``None``),
     ``Re(df e^(-i alpha0))`` (a float) or ``Re(conj(f) df)/|f|`` (``"oracle"``, which
-    raises ``ValueError`` at ``f = 0``, where ``|f|`` has no derivative).
+    raises ``ValueError`` where ``|f| < 1e-8``: ``|f|`` has no derivative at 0, and below
+    that the direction of ``f`` is numerical noise, as in :func:`transit_phase`).
     """
     mode = _check_phase(phase)
     f, df = amplitude_gradient(H, t, source, target, edges)
     if mode is None:
         dg = df.real
-    elif mode == "oracle":
-        if f == 0:
-            raise ValueError("the oracle fidelity has no derivative where f = 0")
+    elif isinstance(mode, str):  # "oracle"
+        if abs(f) < 1e-8:
+            raise ValueError(f"|f| = {abs(f):.1e}: the oracle fidelity has no derivative at f = 0")
         dg = np.real(np.conj(f) * df) / abs(f)
     else:
         dg = np.real(df * np.exp(-1j * mode))

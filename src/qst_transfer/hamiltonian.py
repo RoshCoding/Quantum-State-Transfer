@@ -59,6 +59,10 @@ def uniform_chain(
 def uniform_chain(
     n: int = ..., coupling: float = ..., onsite: float = ..., *, sparse: Literal[True]
 ) -> SparseH: ...
+@overload
+def uniform_chain(
+    n: int = ..., coupling: float = ..., onsite: float = ..., *, sparse: bool
+) -> np.ndarray | SparseH: ...
 def uniform_chain(
     n: int = 64, coupling: float = 10.0, onsite: float = -13.6, *, sparse: bool = False
 ) -> np.ndarray | SparseH:
@@ -73,6 +77,8 @@ def perfect_chain(
 ) -> np.ndarray: ...
 @overload
 def perfect_chain(n: int = ..., lam: float = ..., *, sparse: Literal[True]) -> SparseH: ...
+@overload
+def perfect_chain(n: int = ..., lam: float = ..., *, sparse: bool) -> np.ndarray | SparseH: ...
 def perfect_chain(n: int = 64, lam: float = 1.0, *, sparse: bool = False) -> np.ndarray | SparseH:
     """Build the N-site Christandl perfect state transfer chain.
 

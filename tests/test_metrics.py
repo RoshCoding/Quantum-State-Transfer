@@ -261,6 +261,7 @@ def test_metric_fields_are_normalized_validated_and_picklable():
     assert pickle.loads(pickle.dumps(m)) == m
     assert FidelityAtTime(1.0, phase=0) == FidelityAtTime(1.0, phase=0.0)
     assert "phase='oracle'" in repr(FidelityPeak(1.0, phase="oracle"))
+    assert type(FidelityAtTime(1.0, phase=np.str_("oracle")).phase) is str
     for bad in (dict(t=-1.0), dict(t=float("inf"))):
         with pytest.raises(ValueError, match="t must"):
             ProbabilityAtTime(**bad)

@@ -181,7 +181,7 @@ def grid_graph(
     ly = _check_count(ly, 1, "ly")
     hx = path_graph(lx, jx, sparse=True)
     hy = path_graph(ly, jy, sparse=True)
-    H = sp.kron(sp.identity(ly), hx, format="csr") + sp.kron(hy, sp.identity(lx), format="csr")
+    H = sp.kron(sp.eye_array(ly), hx, format="csr") + sp.kron(hy, sp.eye_array(lx), format="csr")
     out = sp.csr_array(H)
     out.sort_indices()
     return out if sparse else out.toarray()
@@ -230,6 +230,24 @@ def hypercube_graph(d: int, coupling: float = 1.0, *, sparse: bool = False) -> n
     return from_edges(n, np.concatenate(edges), coupling, sparse=sparse)
 
 
+@overload
+def from_networkx(
+    G: nx.Graph,
+    weight: str | None = ...,
+    nodelist: Sequence[Hashable] | None = ...,
+    onsite: str | ArrayLike | None = ...,
+    *,
+    sparse: Literal[False] = ...,
+) -> tuple[np.ndarray, list[Any]]: ...
+@overload
+def from_networkx(
+    G: nx.Graph,
+    weight: str | None = ...,
+    nodelist: Sequence[Hashable] | None = ...,
+    onsite: str | ArrayLike | None = ...,
+    *,
+    sparse: Literal[True],
+) -> tuple[SparseH, list[Any]]: ...
 def from_networkx(
     G: nx.Graph,
     weight: str | None = "weight",

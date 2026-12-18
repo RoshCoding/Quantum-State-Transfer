@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from scipy.special import ndtri
 
 from qst_transfer.stats import bootstrap_ci, rim, summary, wilson_interval, yield_above
 
@@ -62,6 +63,20 @@ def test_bootstrap_contains_the_statistic_and_narrows_with_more_data():
     assert (hi_l - lo_l) < 0.4 * (hi - lo)  # 16x data: about 4x narrower
     mlo, mhi = bootstrap_ci(small, np.median)
     assert mlo <= np.median(small) <= mhi
+
+
+@pytest.mark.parametrize("level", [0.5, 0.9, 0.95])
+def test_bootstrap_width_matches_normal_theory_at_each_level(level):
+    """For the mean of 400 normal values the interval is about 2 z s / sqrt(n) wide.
+
+    z is the two-sided normal quantile for ``level``; the bootstrap is within 2.1 % of it
+    here, while a one-sided cut (a 90 % interval labelled 95 %) would be 16 % narrower.
+    """
+    x = np.random.default_rng(5).normal(2.0, 0.7, 400)
+    lo, hi = bootstrap_ci(x, n_boot=4000, level=level)
+    z = float(ndtri(0.5 + level / 2))
+    ratio = (hi - lo) / (2 * z * x.std(ddof=1) / np.sqrt(x.size))
+    assert 0.93 < ratio < 1.07
 
 
 def test_bootstrap_is_reproducible_by_default_and_chunking_is_seamless(monkeypatch):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import warnings
 
 import numpy as np
 import pytest
@@ -110,3 +111,14 @@ def test_rejects_non_finite_h():
     H[1, 1] = np.inf
     with pytest.raises(ValueError, match="non-finite"):
         evolve(H, site_state(4), TIMES)
+
+
+def test_sparse_skips_steps_below_machine_precision():
+    """A subnormal step used to trigger 0/0 inside expm_multiply; it must be a clean no-op."""
+    H = perfect_chain(4, sparse=True)
+    psi0 = site_state(4)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = evolve(H, psi0, [5e-324, 1e-300, 1.0], backend="sparse")
+    assert np.max(np.abs(out[:2] - psi0)) < 1e-15
+    assert np.max(np.abs(out[2] - evolve(H, psi0, 1.0, backend="dense")[0])) < 1e-12

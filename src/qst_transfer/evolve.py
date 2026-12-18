@@ -67,9 +67,12 @@ def _evolve_sparse(H: sp.csr_array, psi0: np.ndarray, times: np.ndarray) -> np.n
     """Step ``expm_multiply`` from t = 0 through ``times`` in the given order (any spacing)."""
     out = np.empty((len(times), H.shape[0]), dtype=complex)
     psi = psi0.astype(complex)
+    # ||exp(-i H dt) psi - psi|| <= |dt| ||H||_1, so a step below machine epsilon changes
+    # nothing; skipping it also avoids a 0/0 inside expm_multiply for subnormal dt.
+    norm1 = float(abs(H).sum(axis=0).max()) if H.nnz else 0.0
     t_prev = 0.0
     for k, t in enumerate(times):
-        if t != t_prev:
+        if abs(t - t_prev) * norm1 > np.finfo(float).eps:
             psi = expm_multiply((-1j * (t - t_prev)) * H, psi)
             t_prev = t
         out[k] = psi

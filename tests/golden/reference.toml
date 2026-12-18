@@ -22,7 +22,7 @@ n = [50, 100, 200]
 target_fidelity = [0.9, 0.8]
 
 [noise_sweep_table]
-source = "Reference run made while planning version 0.3 (Dec 2026), independent of this implementation; not a published result"
+source = "Reference run from the version 0.3 planning notes (Dec 2026), made before this implementation; how it was computed is not recorded and it is not a published result. Recomputed 2026-12-17 with QuTiP 5.4 sesolve and separate noise code: every value agrees to its rounding (largest difference 5e-5)"
 note = "Christandl chain N = 64, lam = 1; relative Gaussian coupling disorder on all bonds; devices from SeedSequence(7).spawn(200); best sampled transfer probability over t = 0, 0.01, ..., 6.4; numbers rounded to 4 decimals"
 n = 64
 devices = 200
@@ -40,7 +40,7 @@ yield_fraction = [1.00, 1.00, 1.00, 0.97, 0.00, 0.00]
 yield_tolerance = 0.005
 
 [open_system_dephasing]
-source = "Reference run made while planning version 0.3 (Dec 2026), independent of this implementation; not a published result"
+source = "Reference run from the version 0.3 planning notes (Dec 2026), made before this implementation; how it was computed is not recorded and it is not a published result. Recomputed 2026-12-17 with QuTiP 5.4 mesolve (collapse operators sqrt(gamma) |j><j|): every value agrees to its rounding (largest difference 3.4e-4)"
 note = "Christandl chain, lam = 1, start on site 0; dephasing gamma on every site (site coherences decay at gamma); probability on the last site at t = pi; rounded to 3 decimals"
 tolerance = 1e-3
 n = 8

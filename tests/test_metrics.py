@@ -41,3 +41,8 @@ def test_transfer_peak_validation_and_pickling():
     assert type(m.t_max) is float and type(m.target) is int
     assert pickle.loads(pickle.dumps(m)) == m
     assert TransferPeak(0.0).times().tolist() == [0.0]
+
+
+def test_transfer_peak_accepts_array_like_h():
+    H = perfect_chain(4)
+    assert TransferPeak(np.pi, dt=0.1)(H.tolist()) == TransferPeak(np.pi, dt=0.1)(H)

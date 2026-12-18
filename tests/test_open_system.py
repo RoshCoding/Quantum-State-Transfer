@@ -156,3 +156,10 @@ def test_rate_helpers():
     assert dephasing_rate(20.0) == pytest.approx(0.1, rel=1e-12)
     assert loss_rate(50.0) == pytest.approx(0.02, rel=1e-12)
     assert np.allclose(dephasing_rate(np.array([1.0, 4.0])), [2.0, 0.5], rtol=1e-12, atol=0)
+
+
+def test_array_like_h_is_accepted():
+    H = [[0.0, 1.0], [1.0, 0.0]]
+    ref = evolve_open(np.array(H), [1.0, 0.0], [0.5, 1.0], dephasing=0.2)
+    assert np.array_equal(evolve_open(H, [1.0, 0.0], [0.5, 1.0], dephasing=0.2), ref)
+    assert (lindblad_generator(H, 0.2) != lindblad_generator(np.array(H), 0.2)).nnz == 0

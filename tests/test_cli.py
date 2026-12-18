@@ -3,7 +3,10 @@ import re
 import numpy as np
 import pytest
 
+from qst_transfer.analysis import probabilities
 from qst_transfer.cli import main
+from qst_transfer.evolve import evolve, site_state
+from qst_transfer.hamiltonian import perfect_chain
 
 
 def test_cli_perfect_peak(capsys, tmp_path):
@@ -45,6 +48,19 @@ def test_cli_barrier_lowers_peak(capsys):
     clean_peak = float(re.search(r"peak .*?=\s*([0-9.]+)", clean_out).group(1))
     barrier_peak = float(re.search(r"peak .*?=\s*([0-9.]+)", barrier_out).group(1))
     assert barrier_peak < clean_peak
+
+
+def test_cli_output_rows_are_times_k_dt(tmp_path):
+    """Row k of the -o file holds the probabilities at t = k * dt, starting from t = 0."""
+    out = tmp_path / "p.txt"
+    main(
+        ["--chain", "perfect", "-n", "8", "--dt", "0.25", "--steps", "5", "--start", "2"]
+        + ["-o", str(out)]
+    )
+    P = np.loadtxt(out)
+    assert np.max(np.abs(P[0] - np.eye(8)[2])) < 1e-12  # t = 0: the initial state
+    expected = probabilities(evolve(perfect_chain(8), site_state(8, 2), np.arange(5) * 0.25))
+    assert np.max(np.abs(P - expected)) < 1e-11  # the file stores 13 significant digits
 
 
 def test_cli_long_n_flag(capsys):

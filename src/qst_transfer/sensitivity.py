@@ -70,7 +70,11 @@ def edge_list(H: MatrixLike) -> Edges:
 def _edges(A: np.ndarray, edges: Iterable[tuple[int, int]] | Edges | None) -> Edges:
     if edges is None:
         return edge_list(A)
-    if isinstance(edges, tuple) and len(edges) == 2 and np.ndim(edges[0]) == 1:
+    if (
+        isinstance(edges, tuple)
+        and len(edges) == 2
+        and all(isinstance(e, np.ndarray) and e.ndim == 1 for e in edges)
+    ):  # (rows, cols) arrays, as edge_list returns; anything else is a list of pairs
         rows, cols = (np.asarray(e, dtype=int) for e in edges)
     else:
         pairs = np.asarray(list(edges), dtype=int).reshape(-1, 2)
@@ -90,8 +94,9 @@ def amplitude_gradient(
 ) -> tuple[complex, np.ndarray]:
     """Return ``(f, df)``: the amplitude at time ``t`` and ``df/dJ_e`` for every bond.
 
-    ``edges`` defaults to :func:`edge_list`; it may also be ``(rows, cols)`` or a list of
-    pairs, including bonds that are zero now and ``(i, i)`` for on-site energies.
+    ``edges`` defaults to :func:`edge_list`; it may also be a ``(rows, cols)`` pair of
+    NumPy arrays (as :func:`edge_list` returns) or any sequence of site pairs, including
+    bonds that are zero now and ``(i, i)`` for on-site energies.
     """
     A = _real_symmetric(H)
     n = A.shape[0]

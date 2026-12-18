@@ -82,6 +82,41 @@ Units, index conventions, the dense and sparse backends and the hopping conventi
 (`J (XX + YY)` versus `(J / 2)(XX + YY)`) are described in
 [docs/conventions.md](docs/conventions.md).
 
+## Disorder ensembles
+Real devices are built with errors, and each device is one random draw. The package
+draws seeded ensembles of disordered devices and reports the distribution with intervals:
+
+```python
+import qst_transfer as qst
+
+H = qst.perfect_chain(64)
+values = qst.run_ensemble(H, qst.Coupling(0.03), qst.TransferPeak(6.4), n=200, seed=7)
+s = qst.summary(values, threshold=0.9)
+print(s.median, s.p5, s.yield_fraction, s.yield_ci)  # about 0.945 0.908 0.975 (0.943, 0.989)
+```
+
+`Coupling(sigma)` scales every bond by `1 + sigma xi` (`sigma` is a standard deviation;
+`dist="uniform"`, `relative=False` and `exclude=` change the model), `OnSite` perturbs
+on-site energies, and `Compose` chains models. Device k always uses the k-th child of
+`SeedSequence(seed)`, so results do not depend on `workers=`. `evolve_open` adds dephasing
+and loss for small chains. Best transfer probability of a 64-site Christandl chain over
+`0 <= t <= 6.4` under relative Gaussian coupling errors (200 devices, seed 7):
+
+| sigma | mean | median | 5th percentile | yield (P > 0.9) |
+|---|---|---|---|---|
+| 0.001 | 0.9999 | 0.9999 | 0.9998 | 1.00 |
+| 0.01 | 0.9935 | 0.9937 | 0.9891 | 1.00 |
+| 0.03 | 0.9438 | 0.9453 | 0.9080 | 0.975 (95% CI 0.943 to 0.989) |
+| 0.1 | 0.5405 | 0.5316 | 0.3474 | 0.00 (95% CI 0 to 0.019) |
+| 0.3 | 0.0265 | 0.0086 | 0.0001 | 0.00 |
+
+Perfect transfer is sharp: a 3 % coupling error already pushes the yield below 100 %,
+and 10 % destroys it. Small errors cost transfer quadratically (doubling `sigma` from 0.01
+to 0.02 multiplies the median loss by 3.9). `examples/noise_sweep.py` runs the full sweep
+from `examples/noise_sweep.toml`, caches each ensemble and writes a CSV and this figure:
+
+![median, 5th percentile and yield versus coupling error](media/noise_sweep.png)
+
 ## Testing
 The tests check norm conservation, perfect transfer at t = pi, the binomial site
 distribution of the Christandl chain, agreement with the analytic Bessel-function
@@ -92,6 +127,10 @@ original C code. Graph tests compare with exact results: rings against the wrapp
 Bessel solution, perfect transfer on the 4-site ring, hypercubes and Christandl grids,
 uniform grids as products of chains, trees as weighted chains, and dense against sparse
 evolution. Property tests (Hypothesis) check these invariants on random graphs.
+Disorder tests check the models' symmetry, sparsity pattern and seeding, identical
+ensembles for any number of workers, the quadratic loss law, and the Wilson and bootstrap
+intervals (including simulated coverage). Open-system tests compare with a direct
+integration of the Lindblad equation and the exact two-site dephasing solution.
 
 ## History and credits
 The original C + LAPACK version is preserved at tag `v1.0-cosmos`, originally developed in the UC Davis COSMOS program (with the guidance of Prof. Scalettar).

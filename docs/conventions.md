@@ -88,12 +88,63 @@ Sites are numbered from 0. For the builders:
 ## Randomness and disorder
 
 - Every random function takes `rng`: an int seed, a `numpy.random.Generator`, a
-  `SeedSequence` or `None`. Nothing uses NumPy's global random state.
-- `sigma` is always a standard deviation. Coupling disorder is relative,
-  `J -> J (1 + sigma xi)` with `xi ~ N(0, 1)`; on-site disorder (later releases) is absolute.
-- `add_coupling_noise` treats every non-zero off-diagonal entry as a bond, draws one `xi`
-  per bond in row-major order of the upper triangle, and mirrors it, so `H` stays exactly
-  Hermitian and its pattern is unchanged. For chains this reproduces the random numbers of
+  `SeedSequence` or `None` (fresh randomness). Nothing uses NumPy's global random state.
+  `bootstrap_ci` and `summary` default to `rng=0`, so their intervals are reproducible.
+- `sigma` is always a **standard deviation**, whatever the distribution: `"gaussian"` draws
+  `xi ~ N(0, 1)`, `"uniform"` draws `xi` uniformly on `[-sqrt 3, sqrt 3]`. Papers that
+  quote uniform errors on `[-eps, eps]` (Zwick et al.) have `sigma = eps / sqrt 3`.
+- **Couplings** (`Coupling`): a bond is a non-zero off-diagonal entry. One `xi` is drawn per
+  bond, in row-major order of the upper triangle, and mirrored, so `H` stays exactly
+  Hermitian and its pattern is unchanged. Relative by default, `J -> J (1 + sigma xi)`;
+  `relative=False` gives `J -> J + sigma xi` in the units of `H` (Zwick's absolute model
+  with maximum error `J_max eps` is `sigma = J_max eps / sqrt 3`). `add_coupling_noise(H,
+  sigma, rng)` is `Coupling(sigma)(H, rng)`; for chains it reproduces the random numbers of
   v0.1.0 exactly.
-- Ensembles of disordered devices (later releases) give device k the k-th child of
-  `SeedSequence(seed).spawn(n)`, never `seed + k`.
+- **Excluded bonds** (`Coupling(..., exclude=((0, 1), (-2, -1)))`, both chain ends) keep
+  their value, but their `xi` is still drawn, so the other bonds get the same errors with or
+  without the mask. The same holds for `sigma = 0`: every model always draws its numbers.
+- **On-site energies** (`OnSite`): one `xi` per site, absolute by default
+  (`E -> E + sigma xi`); `relative=True` gives `E -> E (1 + sigma xi)`.
+  `Compose((Coupling(s), OnSite(s, relative=True)))` is the "relative Gaussian error on
+  every non-zero entry" model of Khalid et al. (2023).
+- **Ensembles** (`run_ensemble`) give device k the k-th child of
+  `SeedSequence(seed).spawn(n)`, never `seed + k`. A device therefore does not depend on
+  `n` or on the number of worker processes. Using the same seed at every `sigma` (as the
+  example sweep does) gives smooth curves, but neighbouring points share their random
+  numbers and are not independent evidence.
+
+## Statistics of an ensemble
+
+A fabricated device is one draw, so results are distributions. Every reported number names
+the quantity it summarizes (transfer probability here; qubit fidelity with a named phase
+convention in later releases).
+
+- **Median and mean** come with percentile-bootstrap intervals (`bootstrap_ci`, 2000
+  resamples). **5th percentile:** the worst device in twenty.
+- **Yield:** the fraction of devices **strictly above** a threshold, with a Wilson interval
+  (`wilson_interval`), which keeps a sensible width at 0 % and 100 % (0 of 10 gives an upper
+  end of 0.28). With 100 devices a yield near 50 % is known to about +-10 points, with 1000
+  to about +-3.
+- **RIM_p** (`rim`, Khalid et al. 2023) is `(mean |1 - F|^p)^(1/p)`; `RIM_1 = 1 - mean` is
+  the mean infidelity. The **adjusted RIM**, `RIM_1 - (1 - F_clean)`, removes the clean
+  device's own error and measures only the loss caused by disorder (O'Neil et al. 2023).
+
+## Dephasing and loss (open systems)
+
+`evolve_open` evolves the single-excitation density matrix `rho` under
+
+```text
+rho' = -i [H, rho] + sum_j gamma_j (P_j rho P_j - {P_j, rho} / 2) - {K, rho} / 2,
+P_j = |j><j|,  K = diag(kappa_j).
+```
+
+- **Dephasing** `gamma` (the Haken-Strobl model) leaves populations alone and damps the
+  coherence between sites i and j at `(gamma_i + gamma_j) / 2`. For qubits with
+  pure-dephasing time `T_phi` that coherence involves two qubits, so
+  **`gamma = 2 / T_phi`, not `1 / T_phi`**: `T_phi = 20 us` is `gamma = 0.1` per us. Use
+  `units.dephasing_rate(t_phi)`.
+- **Loss** `kappa = 1 / T1` (`units.loss_rate(t1)`) removes the excitation, so the trace of
+  `rho` decays as `exp(-kappa t)` when every site has the same rate.
+- Rates are in the inverse time unit of `H` (per us with the units above) and may differ
+  per site. Only the single-excitation block is tracked: enough for probabilities, not for
+  a qubit fidelity, which also needs the coherence with the empty chain.

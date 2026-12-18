@@ -2,7 +2,7 @@
 
 All notable changes to `qst-transfer`. Versions follow the git tags (`v0.1.0`, ...).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-17
 
 Seeded disorder ensembles with interval statistics, dephasing and loss, qubit fidelity
 with named phase corrections, and exact sensitivity to the couplings.
@@ -46,14 +46,15 @@ with named phase corrections, and exact sensitivity to the couplings.
   integer of at least 1 (a float size used to be accepted, and `uniform_chain(0)` failed
   with an unclear NumPy error). `peak_transfer` names the expected shape when `P` is not
   a `(len(times), N)` array.
-- The development version is `0.3.0.dev0`, so an install from `dev` is not mistaken for
-  the 0.2.0 release.
 - The README figure `media/fidelity.png` is now `media/probability.png` (it shows
   probability).
 
 ### Deprecated
 - `plotting.fidelity_plot`: it always plotted probability. Use `probability_plot`; the old
   name warns and will be removed in 0.4.
+
+### Removed
+- The `io` extra (`pyyaml`, `pyarrow`): nothing used it.
 
 ## [0.2.0] - 2026-12-17
 

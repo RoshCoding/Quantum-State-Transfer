@@ -4,8 +4,22 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+import scipy.sparse as sp
 
-from qst_transfer.hamiltonian import add_barrier, add_coupling_noise, perfect_chain, uniform_chain
+from qst_transfer.hamiltonian import (
+    add_barrier,
+    add_coupling_noise,
+    perfect_chain,
+    perfect_couplings,
+    uniform_chain,
+)
+
+
+def _grid3() -> np.ndarray:
+    """3 x 3 uniform grid built by hand (Kronecker sum of two 3-site paths), 12 bonds."""
+    P = np.diag(np.ones(2), 1)
+    P = P + P.T
+    return np.kron(np.eye(3), P) + np.kron(P, np.eye(3))
 
 
 def test_noise_reproducible_and_distinct_seeds():
@@ -76,3 +90,73 @@ def test_noise_stream_matches_v010_on_chains(n, seed):
         assert np.array_equal(
             add_coupling_noise(H, 0.07, rng=seed), _add_coupling_noise_v010(H, 0.07, rng=seed)
         )
+
+
+def test_perfect_couplings_values():
+    n, lam = 6, 0.8
+    j = np.arange(1, n)
+    assert np.allclose(perfect_couplings(n, lam), 0.4 * np.sqrt(j * (n - j)), rtol=0, atol=1e-15)
+    assert np.array_equal(np.diag(perfect_chain(n, lam), 1), perfect_couplings(n, lam))
+    with pytest.raises(ValueError, match="at least 1"):
+        perfect_couplings(0)
+
+
+@pytest.mark.parametrize("n", [1, 2, 7])
+def test_sparse_chains_equal_dense(n):
+    for dense, sparse in (
+        (perfect_chain(n, 1.3), perfect_chain(n, 1.3, sparse=True)),
+        (uniform_chain(n), uniform_chain(n, sparse=True)),
+    ):
+        assert isinstance(sparse, sp.csr_array)
+        assert isinstance(dense, np.ndarray)
+        assert np.array_equal(sparse.toarray(), dense)
+
+
+def test_add_barrier_sparse_keeps_type_and_values():
+    H = perfect_chain(8, sparse=True)
+    for site in (3, -1):
+        out = add_barrier(H, site, 2.5)
+        assert isinstance(out, sp.csr_array)
+        assert np.array_equal(out.toarray(), add_barrier(perfect_chain(8), site, 2.5))
+    assert np.array_equal(H.toarray(), perfect_chain(8))  # input not mutated
+    with pytest.raises(IndexError, match="out of range"):
+        add_barrier(H, 8, 1.0)
+
+
+def test_noise_perturbs_every_bond_of_a_grid():
+    H = _grid3()
+    Hn = add_coupling_noise(H, 0.1, rng=1)
+    bonds = np.triu(H, 1) != 0
+    assert bonds.sum() == 12
+    assert np.all(np.triu(Hn, 1)[bonds] != np.triu(H, 1)[bonds])
+    assert np.array_equal(Hn != 0, H != 0)  # pattern unchanged
+    assert np.array_equal(Hn, Hn.T)
+    assert np.array_equal(np.diag(Hn), np.diag(H))
+
+
+def test_noise_sparse_matches_dense():
+    H = _grid3() + np.diag(np.arange(9.0))
+    dense = add_coupling_noise(H, 0.2, rng=11)
+    sparse = add_coupling_noise(sp.csr_array(H), 0.2, rng=11)
+    assert isinstance(sparse, sp.csr_array)
+    assert np.array_equal(sparse.toarray(), dense)
+    assert np.array_equal(sparse.toarray() != 0, H != 0)
+    unchanged = add_coupling_noise(sp.csr_array(H), 0.0, rng=11)
+    assert isinstance(unchanged, sp.csr_array)
+    assert np.array_equal(unchanged.toarray(), H)
+
+
+def test_noise_keeps_explicit_zero_bond_structure():
+    rows, cols = np.array([0, 1, 1, 2]), np.array([1, 0, 2, 1])
+    H = sp.csr_array((np.array([1.0, 1.0, 0.0, 0.0]), (rows, cols)), shape=(3, 3))
+    out = add_coupling_noise(H, 0.3, rng=2)
+    assert out.nnz == H.nnz  # the zero bond stays stored
+    assert out.toarray()[1, 2] == 0.0
+    assert out.toarray()[0, 1] == out.toarray()[1, 0] != 1.0
+
+
+def test_noise_complex_hermitian_stays_hermitian():
+    H = _grid3().astype(complex)
+    H[0, 1], H[1, 0] = 1j, -1j
+    out = add_coupling_noise(H, 0.1, rng=4)
+    assert np.array_equal(out, out.conj().T)

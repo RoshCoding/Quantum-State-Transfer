@@ -6,6 +6,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 from .analysis import bessel_reference, peak_transfer, probabilities, ring_reference
 from .disorder import Compose, Coupling, OnSite, unit_noise
+from .ensemble import cached_ensemble, run_ensemble
 from .evolve import evolve, site_state
 from .graphs import (
     balanced_tree,
@@ -44,6 +45,7 @@ __all__ = [
     "balanced_tree",
     "bessel_reference",
     "bootstrap_ci",
+    "cached_ensemble",
     "evolve",
     "from_edges",
     "from_networkx",
@@ -60,6 +62,7 @@ __all__ = [
     "rim",
     "ring_graph",
     "ring_reference",
+    "run_ensemble",
     "site_state",
     "summary",
     "to_ns",

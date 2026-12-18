@@ -1,0 +1,31 @@
+# Coupling-disorder sweep: python examples/noise_sweep.py [config.toml]
+# Relative paths are relative to the current folder.
+
+[chain]
+kind = "perfect"   # "perfect" (Christandl, lam = 1) or "uniform" (uniform_chain defaults)
+n = 64
+
+[disorder]
+dist = "gaussian"  # or "uniform"; sigma is the standard deviation either way
+relative = true    # J -> J (1 + sigma xi); false gives J + sigma xi
+
+[sweep]
+start = 1e-3       # sigma values: geometric grid from start to stop
+stop = 0.3
+num = 13
+
+[ensemble]
+trials = 200
+seed = 7           # the same seed at every sigma (common random numbers): smooth curves,
+                   # but neighbouring points are not independent evidence
+workers = 4
+threshold = 0.9    # yield = fraction of devices strictly above this probability
+
+[metric]           # best sampled transfer probability on the last site
+t_max = 6.4
+dt = 0.01
+
+[output]
+cache = "results/cache"
+csv = "results/noise_sweep.csv"
+figure = "media/noise_sweep.png"

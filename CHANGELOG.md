@@ -28,10 +28,13 @@ Transfer on any network, sparse evolution for large systems, and unit conversion
   solution of the infinite line wrapped around the ring.
 - `docs/conventions.md`: model, the factor 2 between hopping amplitude and `J (XX + YY)`,
   units, adjacency versus Laplacian, indexing, backends and randomness.
-- Tests (40 to 145 in the default suite): exact transfer on rings, the 4-site ring,
-  hypercubes up to 1024 sites, Christandl grids and trees; uniform grids against products
-  of Bessel chains; exact ring revivals (n = 3, 4, 6); dense against sparse evolution; and
-  Hypothesis property tests on random graphs.
+- Tests (40 to 150 in the default suite): exact transfer on rings, the 4-site ring,
+  hypercubes, Christandl grids and trees; uniform grids against products of Bessel chains;
+  exact ring revivals (n = 3, 4, 6); dense against sparse evolution; Hypothesis property
+  tests on random graphs; the time `peak_transfer` reports; and the CLI output time grid.
+- CI jobs `reference` (runs the paper-reference tests, `pytest -m deep`) and `wheel`
+  (builds the wheel, installs it alone in a fresh environment, checks that it pulls in
+  only numpy and scipy, and runs the `qst` command).
 
 ### Changed
 - `add_coupling_noise` perturbs every bond (every non-zero off-diagonal entry) of any
@@ -40,6 +43,11 @@ Transfer on any network, sparse evolution for large systems, and unit conversion
   no longer consumes a random number.
 - `add_barrier` and `add_coupling_noise` return the same kind of matrix they are given.
 - `evolve` accepts a scalar time, and times in any order, repeated or negative.
+
+### Fixed
+- `add_coupling_noise` and `add_barrier` kept the type of an integer matrix, so an integer
+  `H` silently received no coupling noise and a dense integer `H` had its barrier height
+  truncated (present since 0.1.0). Integer input is now converted to float.
 
 ## [0.1.0] - 2026-12-17
 

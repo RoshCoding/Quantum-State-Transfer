@@ -1,7 +1,7 @@
 [project]
 name = "qst-transfer"
 version = "0.2.0"
-description = "Quantum state transfer on spin chains simulation"
+description = "Exact simulation of quantum state transfer on spin chains and networks"
 readme = "README.md"
 authors = [
     { name = "Roshan Venkatesh" }

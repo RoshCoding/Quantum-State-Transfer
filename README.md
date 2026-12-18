@@ -127,6 +127,13 @@ from [`examples/noise_sweep.toml`](https://github.com/RoshCoding/Quantum-State-T
 
 ![median, 5th percentile and yield versus coupling error](https://raw.githubusercontent.com/RoshCoding/Quantum-State-Transfer/main/media/noise_sweep.png)
 
+`summary` also reports `rim1`, the mean infidelity `1 - mean`: the robustness-infidelity
+measure `RIM_1` of Khalid et al. (2023), who recommend it for comparing designs
+(`rim(values, p)` gives `RIM_p`). With the clean device's value as `baseline` it adds
+the adjusted RIM of O'Neil et al. (2023), the loss caused by the disorder alone. Their
+group's MATLAB code characterizes the robustness of spin-network transfer controllers;
+this package provides seeded ensembles and these statistics in Python.
+
 ## Qubit fidelity
 Sending a qubit is not the same as moving an excitation. The receiver gets the qubit's
 state with the transfer amplitude's phase on it, so every fidelity names a phase
@@ -201,9 +208,24 @@ Carlo, and the published disorder results of Zwick et al. through the fidelity m
 ## History and credits
 The original C + LAPACK version is preserved at tag `v1.0-cosmos`, originally developed in the UC Davis COSMOS program (with the guidance of Prof. Scalettar).
 
-## Reference
-M. Christandl, N. Datta, A. Ekert, A. J. Landahl, *Perfect State Transfer in
-Quantum Spin Networks*, Phys. Rev. Lett. 92, 187902 (2004).
+## References
+- M. Christandl, N. Datta, A. Ekert, A. J. Landahl, *Perfect State Transfer in
+  Quantum Spin Networks*, Phys. Rev. Lett. 92, 187902 (2004).
+- Bose, *Quantum Communication through an Unmodulated Spin Chain*, Phys. Rev. Lett.
+  91, 207901 (2003): the averaged qubit fidelity.
+- Kay, *A Review of Perfect State Transfer and its Application as a Constructive
+  Tool*, Int. J. Quantum Inf. 8, 641 (2010): the perfect-transfer conditions and the
+  dephasing fidelity used in the tests.
+- Zwick et al., *Robustness of spin-coupling distributions for perfect quantum state
+  transfer*, Phys. Rev. A 84, 022311 (2011), and *Quantum state transfer in disordered
+  spin chains: How much engineering is reasonable?*, Quant. Inf. Comput. 15, 582
+  (2015): the disorder results reproduced by the tests and the scaling law above.
+- Khalid et al., *Statistically characterizing robustness and fidelity of quantum
+  controls and quantum control algorithms*, Phys. Rev. A 107, 032606 (2023): the
+  robustness-infidelity measure `RIM_p`.
+- O'Neil et al., *Analyzing and Unifying Robustness Measures for Excitation Transfer
+  Control in Spin Networks*, IEEE Control Syst. Lett. 7, 1783 (2023): the adjusted RIM
+  and relative sensitivity.
 
 ## License
 MIT (see LICENSE).

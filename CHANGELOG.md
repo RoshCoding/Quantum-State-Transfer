@@ -2,7 +2,7 @@
 
 All notable changes to `qst-transfer`. Versions follow the git tags (`v0.1.0`, ...).
 
-## [0.3.0] - 2026-12-17
+## [0.3.0] - 2026-12-18
 
 Seeded disorder ensembles with interval statistics, dephasing and loss, qubit fidelity
 with named phase corrections, and exact sensitivity to the couplings.
@@ -53,6 +53,8 @@ with named phase corrections, and exact sensitivity to the couplings.
   adds the `Operating System :: OS Independent` classifier and a changelog URL. CI builds
   the sdist as well as the wheel and checks both with `twine check --strict`.
 - `CITATION.cff`, so GitHub offers a citation for the repository.
+- The README explains `RIM_1` and the adjusted RIM and lists its references: Bose,
+  Kay, Zwick et al., Khalid et al. and O'Neil et al. next to Christandl et al.
 
 ### Deprecated
 - `plotting.fidelity_plot`: it always plotted probability. Use `probability_plot`; the old

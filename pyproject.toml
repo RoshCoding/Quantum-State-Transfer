@@ -1,6 +1,6 @@
 [project]
 name = "qst-transfer"
-version = "0.3.0.dev0"
+version = "0.3.0"
 description = "Exact simulation of quantum state transfer on spin chains and networks"
 readme = "README.md"
 authors = [
@@ -42,7 +42,6 @@ Issues = "https://github.com/RoshCoding/Quantum-State-Transfer/issues"
 [project.optional-dependencies]
 plot = ["matplotlib>=3.7"]
 graphs = ["networkx>=3.0"]
-io = ["pyyaml>=6", "pyarrow>=14"]
 
 [project.scripts]
 qst = "qst_transfer.cli:main"

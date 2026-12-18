@@ -25,8 +25,9 @@ from .hamiltonian import (
     uniform_chain,
 )
 from .metrics import TransferPeak
+from .open_system import evolve_open, lindblad_generator, populations
 from .stats import EnsembleSummary, bootstrap_ci, rim, summary, wilson_interval, yield_above
-from .units import ghz, mhz, ns, to_ns
+from .units import dephasing_rate, ghz, loss_rate, mhz, ns, to_ns
 
 try:
     __version__ = version("qst-transfer")
@@ -46,18 +47,23 @@ __all__ = [
     "bessel_reference",
     "bootstrap_ci",
     "cached_ensemble",
+    "dephasing_rate",
     "evolve",
+    "evolve_open",
     "from_edges",
     "from_networkx",
     "ghz",
     "grid_graph",
     "hypercube_graph",
+    "lindblad_generator",
+    "loss_rate",
     "mhz",
     "ns",
     "path_graph",
     "peak_transfer",
     "perfect_chain",
     "perfect_couplings",
+    "populations",
     "probabilities",
     "rim",
     "ring_graph",

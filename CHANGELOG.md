@@ -2,6 +2,31 @@
 
 All notable changes to `qst-transfer`. Versions follow the git tags (`v0.1.0`, ...).
 
+## [Unreleased]
+
+Seeded disorder ensembles with interval statistics, and dephasing and loss.
+
+### Added
+- **Disorder models** (`qst_transfer.disorder`): `Coupling` (relative or absolute, Gaussian
+  or uniform with `sigma` as the standard deviation, `exclude=` to keep chosen bonds
+  clean), `OnSite` (absolute or relative), `Compose`, and `unit_noise`. Models are frozen,
+  picklable dataclasses called as `model(H, rng)`.
+- **Ensembles** (`qst_transfer.ensemble`): `run_ensemble(H0, disorder, metric, n, seed,
+  workers=1)`, where device k uses the k-th child of `SeedSequence(seed)`, and
+  `cached_ensemble`, which stores each ensemble in a `.npy` file keyed by its inputs.
+- **Statistics** (`qst_transfer.stats`): `bootstrap_ci`, `wilson_interval`, `yield_above`,
+  `rim` (RIM_p of Khalid et al. 2023) and `summary`, which returns an `EnsembleSummary`.
+- **Metric** `TransferPeak(t_max, dt, source, target)` (`qst_transfer.metrics`).
+- **Open systems** (`qst_transfer.open_system`): `evolve_open` with site dephasing and loss,
+  `lindblad_generator` and `populations`; `units.dephasing_rate` (`2 / T_phi`) and
+  `units.loss_rate` (`1 / T1`).
+- `examples/noise_sweep.py` now reads `examples/noise_sweep.toml`, caches its ensembles,
+  reports intervals, yield and RIM, and draws `media/noise_sweep.png`.
+
+### Changed
+- `add_coupling_noise(H, sigma, rng)` is now `Coupling(sigma)(H, rng)`, with the same
+  random numbers as before.
+
 ## [0.2.0] - 2026-12-17
 
 Transfer on any network, sparse evolution for large systems, and unit conversions.

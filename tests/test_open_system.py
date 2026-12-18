@@ -6,8 +6,16 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 from scipy.integrate import solve_ivp
+from scipy.special import comb
 
-from qst_transfer import evolve, perfect_chain, site_state
+from qst_transfer import (
+    FidelityAtTime,
+    average_fidelity,
+    evolve,
+    perfect_chain,
+    site_state,
+    vacuum_coherence,
+)
 from qst_transfer.open_system import evolve_open, lindblad_generator, populations
 from qst_transfer.units import dephasing_rate, loss_rate
 
@@ -163,3 +171,77 @@ def test_array_like_h_is_accepted():
     ref = evolve_open(np.array(H), [1.0, 0.0], [0.5, 1.0], dephasing=0.2)
     assert np.array_equal(evolve_open(H, [1.0, 0.0], [0.5, 1.0], dephasing=0.2), ref)
     assert (lindblad_generator(H, 0.2) != lindblad_generator(np.array(H), 0.2)).nnz == 0
+
+
+# --- Phase 4: coherence with the empty chain and qubit fidelity ---------------------------
+
+
+def _christandl_site_probabilities(n: int, t: float) -> np.ndarray:
+    """|<k| exp(-iHt) |0>|^2 on the lam = 1 Christandl chain: binomial in sin^2(t/2)."""
+    k = np.arange(n)
+    s, c = np.sin(t / 2) ** 2, np.cos(t / 2) ** 2
+    return comb(n - 1, k) * s**k * c ** (n - 1 - k)
+
+
+def test_vacuum_coherence_without_noise_is_the_closed_state():
+    H = perfect_chain(6) + np.diag(np.linspace(-0.2, 0.2, 6))
+    t = [0.0, 0.7, 2.5, 1.1]
+    np.testing.assert_allclose(
+        vacuum_coherence(H, site_state(6), t), evolve(H, site_state(6), t), atol=1e-12
+    )
+
+
+@pytest.mark.reference
+def test_uniform_loss_fidelity_closed_form():
+    n, kappa, t = 7, 0.3, 2.2
+    f = (-1j) ** (n - 1) * np.sin(t / 2) ** (n - 1)
+    expected = 0.5 + np.exp(-kappa * t / 2) * abs(f) / 3 + np.exp(-kappa * t) * abs(f) ** 2 / 6
+    got = FidelityAtTime(t, "oracle", loss=kappa)(perfect_chain(n))
+    assert got == pytest.approx(expected, abs=1e-12)
+
+
+@pytest.mark.reference
+@pytest.mark.parametrize("t_err", [0.0, 0.4, 1.2, 2.0, 3.0])
+def test_kay_single_time_dephasing_formula(t_err):
+    """Kay (2010): each qubit suffers Z with probability p once, at t_err, during PST.
+
+    One Z error on every qubit with probability p damps site-site coherences by (1-2p)^2
+    and the vacuum coherence by 1-2p: a dephasing pulse with gamma * tau = -2 ln(1-2p).
+    """
+    n, p, t0 = 5, 0.13, np.pi
+    H, still = perfect_chain(n), np.zeros((n, n))
+    pulse = -2 * np.log(1 - 2 * p)
+    rho = evolve_open(H, site_state(n), [t_err])[0]
+    c = vacuum_coherence(H, site_state(n), [t_err])[0]
+    rho = evolve_open(still, rho, [1.0], dephasing=pulse)[0]
+    c = vacuum_coherence(still, c, [1.0], dephasing=pulse)[0]
+    rho = evolve_open(H, rho, [t0 - t_err])[0]
+    c = vacuum_coherence(H, c, [t0 - t_err])[0]
+    F = average_fidelity(c[-1], 0.0, population=rho[-1, -1].real)  # f(pi) = (-i)^4 = 1
+    gamma4 = np.sum(_christandl_site_probabilities(n, t_err) ** 2)
+    kay = 1 - 2 * p * (2 - p) / 3 + 2 * p * (1 - p) / 3 * gamma4
+    assert F == pytest.approx(kay, abs=1e-10)
+
+
+def test_open_fidelity_metric_matches_the_pieces_and_closed_limit():
+    H = perfect_chain(5) + np.diag([0.1, 0.0, -0.1, 0.0, 0.05])
+    gam, kap = [0.05, 0.1, 0.0, 0.2, 0.1], 0.02
+    m = FidelityAtTime(np.pi, phase=0.3, dephasing=gam, loss=kap, source=1, target=3)
+    rho = evolve_open(H, site_state(5, 1), [np.pi], dephasing=gam, loss=kap)[0]
+    c = vacuum_coherence(H, site_state(5, 1), [np.pi], dephasing=gam, loss=kap)[0]
+    assert m(H) == pytest.approx(average_fidelity(c[3], 0.3, population=rho[3, 3].real))
+    closed = FidelityAtTime(np.pi, phase=0.3, source=1, target=3)
+    assert FidelityAtTime(np.pi, 0.3, dephasing=0.0, source=1, target=3)(H) == closed(H)
+    assert m(H) < closed(H)
+
+
+def test_vacuum_coherence_validation():
+    H = perfect_chain(3)
+    with pytest.raises(ValueError, match="psi0"):
+        vacuum_coherence(H, np.ones(4), [1.0])
+    with pytest.raises(ValueError, match="times"):
+        vacuum_coherence(H, site_state(3), [-1.0])
+    with pytest.raises(ValueError, match="dephasing"):
+        vacuum_coherence(H, site_state(3), [1.0], dephasing=[0.1, 0.2])
+    with pytest.raises(ValueError, match="Hermitian"):
+        vacuum_coherence(np.triu(H), site_state(3), [1.0])

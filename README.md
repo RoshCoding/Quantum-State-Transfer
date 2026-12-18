@@ -19,7 +19,9 @@ Units: hbar = 1, so energies are in 1/time. Compares a uniform chain with the
   relative phase against the vacuum).
 - **Perfect chain** (couplings J_j = (lam/2) sqrt(j (N - j))): the energy levels
   are exactly evenly spaced, so the wave refocuses and arrives on the last site
-  with probability 1 at t = pi/lam, then returns at 2 pi/lam.
+  with probability 1 at t = pi/lam, then returns at 2 pi/lam. It arrives with the
+  phase (-i)^(N-1), so a qubit read out without a phase correction has average
+  fidelity exactly 2/3 for every even N, no better than a classical channel.
 
 ## Results
 | Chain | Best last-site probability | Time |
@@ -117,6 +119,58 @@ from `examples/noise_sweep.toml`, caches each ensemble and writes a CSV and this
 
 ![median, 5th percentile and yield versus coupling error](media/noise_sweep.png)
 
+## Qubit fidelity
+Sending a qubit is not the same as moving an excitation. The receiver gets the qubit's
+state with the transfer amplitude's phase on it, so every fidelity names a phase
+correction and a readout time (`docs/conventions.md`):
+
+```python
+import numpy as np
+import qst_transfer as qst
+
+H = qst.perfect_chain(64)
+alpha0 = qst.transit_phase(H, np.pi)  # pi/2: the clean chain's arrival phase
+for name, metric in {
+    "probability": qst.ProbabilityAtTime(np.pi),
+    "no correction": qst.FidelityAtTime(np.pi),
+    "nominal correction": qst.FidelityAtTime(np.pi, phase=alpha0),
+}.items():
+    values = qst.run_ensemble(H, qst.Coupling(0.03), metric, n=200, seed=7)
+    print(name, round(float(np.median(values)), 4))  # 0.9427, 0.6571, 0.9808
+```
+
+Medians over the same 200 devices (seed 7) of the 64-site chain under relative Gaussian
+coupling errors, read out at t = pi (last column: each device's best time with its own
+phase removed, an optimistic bound):
+
+| sigma | probability | qubit, no correction | qubit, nominal correction | qubit, best time |
+|---|---|---|---|---|
+| 0.01 | 0.9935 | 0.6656 | 0.9978 | 0.9979 |
+| 0.03 | 0.9427 | 0.6571 | 0.9808 | 0.9816 |
+| 0.1 | 0.5074 | 0.5846 | 0.8220 | 0.8316 |
+
+The probability alone misleads both ways. It flatters the textbook chain, whose
+uncorrected qubit fidelity is only 2/3, and it overstates how bad the uniform chain is
+for a qubit: the clean uniform chain (N = 64, J = 10, no on-site energy) reaches
+probability 0.366 but fidelity 0.763 with its phase corrected (0.561 without). With a
+phase correction the infidelity is about a third of the probability loss. For coupling
+disorder the fixed (nominal) correction is almost as good as knowing each device's
+phase, because the chain's symmetry fixes the arrival phase.
+
+![probability and qubit fidelity versus coupling error](media/fidelity_sweep.png)
+
+`examples/fidelity_sweep.py` draws this figure, and `examples/zwick_comparison.py`
+compares the mean infidelity of 16- to 128-site chains with the scaling law of Zwick et
+al. (QIC 15, 582, 2015). `FidelityAtTime` also takes `dephasing=` and `loss=` rates: a
+qubit dephasing time of 20 us (`qst.dephasing_rate(20.0)`) lowers the clean 64-site
+chain's fidelity at t = pi us to 0.915.
+
+At perfect transfer the first-order sensitivity to every coupling is zero, so small
+errors cost fidelity quadratically. `qst.expected_drop(H, metric, sigma)` gives that
+second-order loss for any metric from `2 * bonds + 1` evaluations (69.3 sigma^2 in
+probability for the 64-site chain, within 1 % of Monte Carlo), and
+`qst.fidelity_gradient` gives exact per-bond gradients away from the optimum.
+
 ## Testing
 The tests check norm conservation, perfect transfer at t = pi, the binomial site
 distribution of the Christandl chain, agreement with the analytic Bessel-function
@@ -131,6 +185,10 @@ Disorder tests check the models' symmetry, sparsity pattern and seeding, identic
 ensembles for any number of workers, the quadratic loss law, and the Wilson and bootstrap
 intervals (including simulated coverage). Open-system tests compare with a direct
 integration of the Lindblad equation and the exact two-site dephasing solution.
+Fidelity tests check Bose's formula against a full 4-qubit simulation averaged over the
+Bloch sphere, the qubit fidelity under dephasing against Kay's exact single-error
+formula, gradients against finite differences, the second-order loss against Monte
+Carlo, and the published disorder results of Zwick et al. through the fidelity metric.
 
 ## History and credits
 The original C + LAPACK version is preserved at tag `v1.0-cosmos`, originally developed in the UC Davis COSMOS program (with the guidance of Prof. Scalettar).

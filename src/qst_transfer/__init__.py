@@ -23,6 +23,7 @@ from .hamiltonian import (
     perfect_couplings,
     uniform_chain,
 )
+from .stats import EnsembleSummary, bootstrap_ci, rim, summary, wilson_interval, yield_above
 from .units import ghz, mhz, ns, to_ns
 
 try:
@@ -33,12 +34,14 @@ except PackageNotFoundError:
 __all__ = [
     "Compose",
     "Coupling",
+    "EnsembleSummary",
     "OnSite",
     "__version__",
     "add_barrier",
     "add_coupling_noise",
     "balanced_tree",
     "bessel_reference",
+    "bootstrap_ci",
     "evolve",
     "from_edges",
     "from_networkx",
@@ -52,10 +55,14 @@ __all__ = [
     "perfect_chain",
     "perfect_couplings",
     "probabilities",
+    "rim",
     "ring_graph",
     "ring_reference",
     "site_state",
+    "summary",
     "to_ns",
     "uniform_chain",
     "unit_noise",
+    "wilson_interval",
+    "yield_above",
 ]

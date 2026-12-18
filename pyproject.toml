@@ -25,6 +25,7 @@ keywords = [
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Physics",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -38,6 +39,7 @@ classifiers = [
 Homepage = "https://github.com/RoshCoding/Quantum-State-Transfer"
 Repository = "https://github.com/RoshCoding/Quantum-State-Transfer"
 Issues = "https://github.com/RoshCoding/Quantum-State-Transfer/issues"
+Changelog = "https://github.com/RoshCoding/Quantum-State-Transfer/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.7"]

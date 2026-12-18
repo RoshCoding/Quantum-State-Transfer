@@ -95,6 +95,9 @@ def test_on_site_and_absent_bonds_and_edge_formats():
     np.testing.assert_array_equal(df, df2)
     _, df3 = amplitude_gradient(sp.csr_array(H), t, edges=[(-6, -1), (1, 2)])  # (0,5), (1,2)
     np.testing.assert_allclose(df3, df[[1, 2]], rtol=0, atol=1e-14)
+    # A tuple of two pairs is two bonds, not (rows, cols).
+    _, df4 = amplitude_gradient(H, t, edges=((0, 5), (1, 2)))
+    np.testing.assert_allclose(df4, df[[1, 2]], rtol=0, atol=1e-14)
 
 
 def test_edge_list_is_the_order_in_which_coupling_draws_noise():

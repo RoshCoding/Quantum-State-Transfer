@@ -23,3 +23,7 @@ DisorderModel: TypeAlias = Callable[[MatrixLike, Generator], MatrixLike]
 
 Metric: TypeAlias = Callable[[MatrixLike], float]
 """A figure of merit for one device: ``metric(H)`` returns a float."""
+
+Phase: TypeAlias = float | str | None
+"""A phase mode for qubit fidelity: ``None`` (no correction), a fixed angle in radians, or
+``"oracle"`` (each device's own phase removed)."""

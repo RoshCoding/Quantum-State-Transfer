@@ -9,8 +9,12 @@ populations alone and damps the coherence ``rho_ij`` at ``(gamma_i + gamma_j) / 
 removes the excitation at ``kappa_j``, so the trace decays. Rates are in the inverse time
 unit of H; for qubits use ``units.dephasing_rate(T_phi) = 2 / T_phi`` and
 ``units.loss_rate(T1) = 1 / T1``. The vectorized generator has N^2 x N^2 entries, so keep N
-below about 100. Qubit fidelity also needs the coherence with the empty chain, which this
-module does not track.
+below about 100.
+
+Qubit fidelity also needs the coherence ``c_j = <j| rho |vac>`` between the excitation and
+the empty chain (vacuum energy 0). It obeys ``c' = (-i H - (Gamma + K)/2) c``, with
+``Gamma = diag(gamma_j)``: dephasing damps it at ``gamma_j / 2`` (``1 / T_phi`` for qubits,
+half the site-site rate) and loss at ``kappa_j / 2``. :func:`vacuum_coherence` evolves it.
 """
 
 from __future__ import annotations
@@ -23,7 +27,7 @@ from scipy.sparse.linalg import expm_multiply
 from ._types import MatrixLike
 from .evolve import _check_hermitian
 
-__all__ = ["evolve_open", "lindblad_generator", "populations"]
+__all__ = ["evolve_open", "lindblad_generator", "populations", "vacuum_coherence"]
 
 
 def _size(H: MatrixLike) -> int:
@@ -93,23 +97,64 @@ def evolve_open(
         rho = np.outer(rho, rho.conj())
     elif rho.shape != (n, n):
         raise ValueError(f"rho0 must have shape ({n}, {n}) or ({n},), got {rho.shape}")
+    t = _forward_times(times)
+    G = lindblad_generator(H, dephasing, loss)
+    vec = rho.reshape(-1).astype(complex)  # reshape is row-major whatever rho's memory order
+    return _propagate(G, vec, t).reshape(len(t), n, n)
+
+
+def _forward_times(times: ArrayLike) -> np.ndarray:
     t = np.atleast_1d(np.asarray(times, dtype=float))
     if t.ndim != 1:
         raise ValueError(f"times must be a scalar or a 1-D array, got shape {t.shape}")
     if not np.all(np.isfinite(t)) or np.any(t < 0):
         raise ValueError("times must be finite and >= 0 (open evolution runs forward only)")
-    G = lindblad_generator(H, dephasing, loss)
+    return t
+
+
+def _propagate(G: sp.csr_array, vec: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """``exp(G t_k) vec`` for each time, stepping ``expm_multiply`` through them in order."""
     # ||exp(G dt) v - v|| <= |dt| ||G||_1 ||v||: a step below machine epsilon changes nothing.
     norm1 = float(abs(G).sum(axis=0).max()) if G.nnz else 0.0
-    vec = rho.reshape(-1).astype(complex)  # reshape is row-major whatever rho's memory order
-    out = np.empty((len(t), n, n), dtype=complex)
+    out = np.empty((len(t), vec.size), dtype=complex)
     t_prev = 0.0
     for idx in np.argsort(t, kind="stable"):
         if (t[idx] - t_prev) * norm1 > np.finfo(float).eps:
             vec = expm_multiply(G * (t[idx] - t_prev), vec)
             t_prev = t[idx]
-        out[idx] = vec.reshape(n, n)
+        out[idx] = vec
     return out
+
+
+def vacuum_coherence(
+    H: MatrixLike,
+    psi0: ArrayLike,
+    times: ArrayLike,
+    dephasing: ArrayLike = 0.0,
+    loss: ArrayLike = 0.0,
+    check: bool = True,
+) -> np.ndarray:
+    """Coherence ``c_j(t) = <j| rho(t) |vac>`` for each of ``times``, shape ``(len(times), N)``.
+
+    The sender's qubit ``a|0> + b|1>`` starts the chain in ``a|vac> + b|psi0>``; then
+    ``<j| rho |vac> = b conj(a) c_j``. ``c`` obeys ``c' = (-i H - (Gamma + K)/2) c`` with
+    ``c(0) = psi0`` (see the module notes); without dephasing or loss it equals
+    :func:`qst_transfer.evolve`'s state. Rates and times are as in :func:`evolve_open`.
+    The fidelity of the received qubit is ``average_fidelity(c[:, target], phase,
+    population=P)`` with ``P`` the target population from :func:`evolve_open`.
+    """
+    if not sp.issparse(H):
+        H = np.asarray(H)
+    n = _size(H)
+    if check:
+        _check_hermitian(H)
+    psi = np.asarray(psi0)
+    if psi.shape != (n,):
+        raise ValueError(f"psi0 must have shape ({n},), got {psi.shape}")
+    t = _forward_times(times)
+    decay = 0.5 * (_rates(dephasing, n, "dephasing") + _rates(loss, n, "loss"))
+    A = sp.csr_array(-1j * sp.csr_array(H, dtype=complex) - sp.diags_array(decay))
+    return _propagate(A, psi.astype(complex), t)
 
 
 def populations(rho_t: ArrayLike) -> np.ndarray:

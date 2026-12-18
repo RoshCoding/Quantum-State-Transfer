@@ -129,6 +129,23 @@ def test_cache_key_changes_with_every_input_and_ignores_sparse_layout():
     )
 
 
+def test_cache_key_is_exact_to_the_last_float_bit(tmp_path):
+    """Inputs one ulp apart are different ensembles, so they must not share a cache file."""
+    up = np.nextafter(0.05, 1.0)
+    H_up = H16.copy()
+    H_up[0, 1] = H_up[1, 0] = np.nextafter(H16[0, 1], 2.0)
+    base = _cache_key(H16, Coupling(0.05), METRIC, 8, 2)
+    others = [
+        _cache_key(H16, Coupling(up), METRIC, 8, 2),
+        _cache_key(H16, Coupling(0.05), TransferPeak(np.nextafter(4.0, 5.0), dt=0.05), 8, 2),
+        _cache_key(H_up, Coupling(0.05), METRIC, 8, 2),
+    ]
+    assert len({base, *others}) == len(others) + 1
+    cached_ensemble(tmp_path, H16, Coupling(0.05), METRIC, 4, seed=1)
+    cached_ensemble(tmp_path, H16, Coupling(up), METRIC, 4, seed=1)
+    assert len(list(tmp_path.glob("*.npy"))) == 2  # the second run did not reuse the first
+
+
 def test_cache_key_rejects_models_it_cannot_encode():
     with pytest.raises(TypeError, match="cannot build a cache key"):
         _cache_key(H16, Coupling(0.05), lambda H: 0.0, 8, 2)

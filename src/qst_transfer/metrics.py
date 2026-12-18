@@ -45,8 +45,10 @@ __all__ = [
 
 def _check_phase(phase: object) -> float | str | None:
     """Return ``phase`` normalized (floats as ``float``), or raise for an invalid mode."""
-    if phase is None or phase == "oracle":
-        return phase  # type: ignore[return-value]
+    if phase is None:
+        return None
+    if isinstance(phase, str) and phase == "oracle":
+        return "oracle"  # a plain str, also for numpy.str_
     if isinstance(phase, str):
         raise ValueError(f"phase must be None, a float or 'oracle', got {phase!r}")
     if isinstance(phase, bool) or not isinstance(phase, (int, float, np.integer, np.floating)):

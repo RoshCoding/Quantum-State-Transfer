@@ -55,6 +55,58 @@ the state by a global phase, so it changes no probability. For a qubit it is a p
 relative to the empty state, so it does change an uncorrected qubit fidelity. Any fidelity
 statement names its phase convention and readout time.
 
+- **Embedding.** Each site is a qubit with `|0>` empty and `|1>` excited, and the energy of
+  the empty chain (the vacuum) is fixed to 0. The sender's qubit `a|0> + b|1>` becomes
+  `a|vac> + b|source>`.
+- **Amplitude.** `f(t) = <target| exp(-iHt) |source>`; the transfer probability is
+  `P = |f|^2`. For the Christandl chain `f(t) = (-i)^(N-1) sin^(N-1)(lam t / 2)`.
+- **Fidelity.** Averaged over the Bloch sphere, the received qubit's fidelity is Bose's
+  `F = 1/2 + g/3 + P/6` (PRL 91, 207901, 2003); `average_fidelity(f, phase)`. Perfect
+  transfer gives 1, no transfer 1/2, and 2/3 is the best a classical (measure and resend)
+  channel achieves.
+- **Phase modes** set `g`:
+  - `phase=None`: no correction, `g = Re f`. The textbook chain at `t = pi/lam` then gives
+    exactly 2/3 for every even N, 1/3 for N = 3 mod 4 and 1 for N = 1 mod 4.
+  - `phase=alpha0` (a float): a fixed receiver rotation chosen at design time,
+    `g = Re(f e^(-i alpha0))`. `transit_phase(H0, t)` gives the clean device's `alpha0`
+    (pi/2 for the 64-site chain). This is what a real receiver can do.
+  - `phase="oracle"`: each device's own phase is removed, `g = |f|`; an upper bound, and
+    the convention of Zwick et al. (`cos gamma = 1`).
+- **Readout.** A *fixed time* (`ProbabilityAtTime`, `FidelityAtTime`, normally
+  `t = pi/lam`) is what a receiver does; a *best time* (`TransferPeak`, `FidelityPeak`)
+  lets each device pick its own and is optimistic.
+- **Infidelity is about a third of the probability loss.** With `|f| = 1 - d` and the
+  phase corrected, `1 - F = (2/3) d - d^2/6` while `1 - P = 2d - d^2`.
+- **Chiral symmetry.** With couplings only between neighbours of opposite parity (a chain)
+  and no on-site energy, `f` is purely imaginary for even N and purely real for odd N
+  under *any* coupling disorder. The nominal correction then equals the oracle until the
+  sign of `f` flips (which needs `|f|` to pass through 0, so only at large disorder).
+  On-site disorder breaks this.
+- **Arrival window.** `arrival_window(y, times, threshold)` is the contiguous interval
+  around the maximum where `y >= threshold`, with edges interpolated linearly. For the
+  Christandl chain and `P >= P_thr` it is `(2/lam) arcsin(x) <= t <= (2/lam)(pi - arcsin x)`
+  with `x = P_thr^(1/(2(N-1)))`: 3.0598 to 3.2234 for N = 64 and `P_thr = 0.9`. Its width
+  shrinks like `1/sqrt(N)`.
+
+## Sensitivity
+
+- Gradients (`amplitude_gradient`, `probability_gradient`, `fidelity_gradient`) are
+  derivatives with respect to a **bond value** `J_e`: both symmetric entries `H[i, j]` and
+  `H[j, i]` move together. A pair `(i, i)` means the on-site energy. They are exact (the
+  Duhamel integral in the eigenbasis, stable for degenerate levels) and need a real
+  symmetric H.
+- `J_e dF/dJ_e` is the **relative (differential) sensitivity**. It is not the
+  log-sensitivity of O'Neil et al. (IEEE L-CSS 7, 1783, 2023), which also divides by the
+  error and is undefined at perfect transfer.
+- **At perfect transfer the first order vanishes.** `P = 1` is a maximum, so `dP` (and the
+  oracle `dF`) is zero for every perturbation; `df` itself is zero for coupling
+  perturbations (chiral symmetry), while on-site energies still turn the phase.
+  The leading loss is second order: `expected_drop(H, metric, sigma)` gives
+  `E[m(H) - m(H')] = -(sigma^2 / 2) sum_e d^2 m / d eps_e^2` for independent relative
+  coupling errors of standard deviation `sigma`. For the 64-site chain at `t = pi` the
+  probability loss is `69.3 sigma^2` (a 2000-device Monte Carlo agrees within 1 %), and the
+  oracle infidelity a third of that.
+
 ## Indexing
 
 Sites are numbered from 0. For the builders:
@@ -146,5 +198,10 @@ P_j = |j><j|,  K = diag(kappa_j).
 - **Loss** `kappa = 1 / T1` (`units.loss_rate(t1)`) removes the excitation, so the trace of
   `rho` decays as `exp(-kappa t)` when every site has the same rate.
 - Rates are in the inverse time unit of `H` (per us with the units above) and may differ
-  per site. Only the single-excitation block is tracked: enough for probabilities, not for
-  a qubit fidelity, which also needs the coherence with the empty chain.
+  per site.
+- **Qubit fidelity under noise** also needs the coherence `c_j = <j| rho |vac>` between the
+  excitation and the empty chain, which obeys `c' = (-i H - (Gamma + K)/2) c`: dephasing
+  damps it at `gamma_j / 2` (`1 / T_phi` for a qubit) and loss at `kappa_j / 2`.
+  `vacuum_coherence` evolves it, and `FidelityAtTime(t, phase, dephasing=, loss=)` returns
+  `1/2 + g(c_target)/3 + P_target/6`. The tests check this against Kay's exact formula for
+  a single dephasing error during transfer (Int. J. Quantum Inf. 8, 641, 2010).

@@ -1,0 +1,21 @@
+# Mean qubit infidelity against N eps^2: python examples/zwick_comparison.py [config.toml]
+# Relative paths are relative to the current folder.
+
+[sweep]
+n = [16, 32, 64, 128]  # Christandl chains, lam = 1, read out at t = pi
+eps_start = 0.005      # uniform relative disorder J -> J (1 + delta), delta in [-eps, eps]
+eps_stop = 0.2         # (all bonds), on a geometric grid
+eps_num = 9
+
+[ensemble]
+trials = 300
+seed = 7
+workers = 4
+
+[zwick2015]            # Zwick et al., QIC 15, 582 (2015), Table III, linear PST chain
+c = 0.21               # mean F = (1 + exp(-c N eps^2)) / 2 (their boundary bonds are clean)
+
+[output]
+cache = "results/cache"
+csv = "results/zwick_comparison.csv"
+figure = "media/zwick_comparison.png"

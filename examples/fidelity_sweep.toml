@@ -1,0 +1,26 @@
+# Four readouts of one disorder sweep: python examples/fidelity_sweep.py [config.toml]
+# Relative paths are relative to the current folder.
+
+[chain]
+n = 64             # Christandl chain, lam = 1: perfect transfer at t = pi
+
+[sweep]
+start = 1e-3       # relative Gaussian coupling disorder; sigma on a geometric grid
+stop = 0.3
+num = 13
+
+[ensemble]
+trials = 200
+seed = 7           # the same seed for every sigma and every readout: the four curves
+                   # describe the same devices
+workers = 4
+
+[readout]
+t_over_pi = 1.0    # fixed readout time, in units of pi (the clean arrival time)
+t_max = 6.4        # best-time readout searches t = 0, dt, ..., t_max
+dt = 0.01
+
+[output]
+cache = "results/cache"
+csv = "results/fidelity_sweep.csv"
+figure = "media/fidelity_sweep.png"

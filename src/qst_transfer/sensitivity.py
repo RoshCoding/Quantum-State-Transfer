@@ -27,7 +27,7 @@ from collections.abc import Iterable
 
 import numpy as np
 
-from ._matrix import as_dense
+from ._matrix import as_dense, site_pairs
 from ._types import MatrixLike, Metric, Phase
 from .evolve import _check_hermitian
 from .metrics import _check_phase, average_fidelity
@@ -184,7 +184,7 @@ def expected_drop(
         raise ValueError(f"h must be in (0, 1), got {h}")
     bonds = list(zip(*(r.tolist() for r in edge_list(A)), strict=True))
     skip = set()
-    for i, j in exclude:
+    for i, j in site_pairs(exclude, "exclude"):
         if not (-n <= i < n and -n <= j < n):
             raise ValueError(f"exclude pair {(i, j)} is out of range for {n} sites")
         pair = tuple(sorted((int(i) % n, int(j) % n)))

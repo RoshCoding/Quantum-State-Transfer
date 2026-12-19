@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import floor, isfinite
+from numbers import Real
 from typing import Literal
 
 import numpy as np
@@ -102,8 +103,15 @@ def average_fidelity(
     return _scalar(0.5 + g / 3.0 + P / 6.0)
 
 
+def _site(value: object, name: str) -> int:
+    """An integer site index as ``int``; floats, bools and strings raise ``TypeError``."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)):
+        raise TypeError(f"{name} must be an integer site index, got {value!r}")
+    return int(value)
+
+
 def _check_sites(n: int, source: int, target: int) -> None:
-    for name, site in (("source", source), ("target", target)):
+    for name, site in (("source", _site(source, "source")), ("target", _site(target, "target"))):
         if not -n <= site < n:
             raise IndexError(f"{name} {site} is out of range for {n} sites")
 
@@ -176,6 +184,8 @@ def arrival_window(y: ArrayLike, times: ArrayLike, threshold: float) -> tuple[fl
     linear interpolation).
     """
     y, t = _check_series(y, times)
+    if not isfinite(threshold):
+        raise ValueError(f"threshold must be finite, got {threshold}")
     k = int(np.argmax(y))
     if y[k] < threshold:
         return None
@@ -190,8 +200,17 @@ def arrival_window(y: ArrayLike, times: ArrayLike, threshold: float) -> tuple[fl
     return lo, hi
 
 
+def _real(value: object, name: str) -> float:
+    """A real number as ``float``; strings, bools and other types raise ``TypeError``."""
+    if isinstance(value, np.ndarray) and value.ndim == 0 and value.dtype.kind in "iuf":
+        return float(value)
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+        raise TypeError(f"{name} must be a real number, got {value!r}")
+    return float(value)
+
+
 def _check_time(t: object, name: str) -> float:
-    value = float(t)  # type: ignore[arg-type]
+    value = _real(t, name)
     if not (isfinite(value) and value >= 0):
         raise ValueError(f"{name} must be finite and >= 0, got {t}")
     return value
@@ -213,7 +232,7 @@ class _Grid:
 
     def _check_grid(self) -> None:
         object.__setattr__(self, "t_max", _check_time(self.t_max, "t_max"))
-        dt = float(self.dt)
+        dt = _real(self.dt, "dt")
         if not (isfinite(dt) and dt > 0):
             raise ValueError(f"dt must be finite and > 0, got {self.dt}")
         object.__setattr__(self, "dt", dt)
@@ -224,8 +243,8 @@ class _Grid:
 
 
 def _set_sites(obj: object) -> None:
-    object.__setattr__(obj, "source", int(obj.source))  # type: ignore[attr-defined]
-    object.__setattr__(obj, "target", int(obj.target))  # type: ignore[attr-defined]
+    object.__setattr__(obj, "source", _site(obj.source, "source"))  # type: ignore[attr-defined]
+    object.__setattr__(obj, "target", _site(obj.target, "target"))  # type: ignore[attr-defined]
 
 
 @dataclass(frozen=True)

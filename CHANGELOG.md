@@ -2,7 +2,7 @@
 
 All notable changes to `qst-transfer`. Versions follow the git tags (`v0.1.0`, ...).
 
-## [0.3.0] - 2026-12-18
+## [0.3.0] - 2026-12-19
 
 Seeded disorder ensembles with interval statistics, dephasing and loss, qubit fidelity
 with named phase corrections, and exact sensitivity to the couplings.

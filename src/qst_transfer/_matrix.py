@@ -28,3 +28,26 @@ def as_dense(H: MatrixLike) -> np.ndarray:
     if sp.issparse(H):
         return cast(SparseH, H).toarray()
     return np.asarray(H)
+
+
+def site_pairs(pairs: object, name: str) -> tuple[tuple[int, int], ...]:
+    """Check a sequence of integer site pairs ``((i, j), ...)`` and return it as a tuple.
+
+    A single bare pair such as ``(0, 1)`` is rejected with a message that names the fix,
+    instead of failing later on its first integer.
+    """
+    try:
+        entries = list(pairs)  # type: ignore[call-overload]
+    except TypeError:
+        raise TypeError(f"{name} must be a sequence of site pairs, got {pairs!r}") from None
+    out = []
+    for pair in entries:
+        if isinstance(pair, (str, bytes)) or not hasattr(pair, "__len__") or len(pair) != 2:
+            raise ValueError(
+                f"{name} must be a sequence of site pairs such as ((0, 1),), got entry {pair!r}"
+            )
+        for site in pair:
+            if isinstance(site, (bool, np.bool_)) or not isinstance(site, (int, np.integer)):
+                raise TypeError(f"{name} sites must be integers, got {site!r} in {pair!r}")
+        out.append((int(pair[0]), int(pair[1])))
+    return tuple(out)

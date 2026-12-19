@@ -105,6 +105,14 @@ def test_coupling_exclude_rejects_non_bonds_and_bad_pairs():
         Coupling(0.1, exclude=((0, 6),))(H, 0)
     with pytest.raises(ValueError, match="site pairs"):
         Coupling(0.1, exclude=((0, 1, 2),))
+    # A single bare pair used to fail with "object of type 'int' has no len()".
+    with pytest.raises(ValueError, match=r"sequence of site pairs such as \(\(0, 1\),\)"):
+        Coupling(0.1, exclude=(0, 1))
+    with pytest.raises(TypeError, match="sequence of site pairs"):
+        Coupling(0.1, exclude=5)
+    with pytest.raises(TypeError, match="sites must be integers"):
+        Coupling(0.1, exclude=((0, 1.5),))
+    assert Coupling(0.1, exclude=[[0, 1], np.array([2, 3])]).exclude == ((0, 1), (2, 3))
 
 
 def test_coupling_complex_hermitian_stays_hermitian():

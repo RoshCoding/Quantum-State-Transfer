@@ -168,8 +168,8 @@ Sites are numbered from 0. For the builders:
 ## Statistics of an ensemble
 
 A fabricated device is one draw, so results are distributions. Every reported number names
-the quantity it summarizes (transfer probability here; qubit fidelity with a named phase
-convention in later releases).
+the quantity it summarizes: the transfer probability, or a qubit fidelity with its phase
+mode and readout time.
 
 - **Median and mean** come with percentile-bootstrap intervals (`bootstrap_ci`, 2000
   resamples). **5th percentile:** the worst device in twenty.

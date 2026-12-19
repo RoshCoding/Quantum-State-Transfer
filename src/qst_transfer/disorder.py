@@ -15,7 +15,7 @@ from typing import Literal
 import numpy as np
 import scipy.sparse as sp
 
-from ._matrix import float_dtype, square_size
+from ._matrix import float_dtype, site_pairs, square_size
 from ._types import DisorderModel, MatrixLike, RngLike, SparseH
 
 __all__ = ["Compose", "Coupling", "OnSite", "unit_noise"]
@@ -69,12 +69,7 @@ class Coupling:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "sigma", _check_sigma_dist(self.sigma, self.dist))
-        pairs = []
-        for pair in self.exclude:
-            if len(pair) != 2:
-                raise ValueError(f"exclude entries must be site pairs, got {pair!r}")
-            pairs.append((int(pair[0]), int(pair[1])))
-        object.__setattr__(self, "exclude", tuple(pairs))
+        object.__setattr__(self, "exclude", site_pairs(self.exclude, "exclude"))
         object.__setattr__(self, "relative", bool(self.relative))
 
     def _excluded(self, rows: np.ndarray, cols: np.ndarray, n: int) -> np.ndarray:

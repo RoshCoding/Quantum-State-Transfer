@@ -189,6 +189,8 @@ def test_expected_drop_coefficients_and_options():
         expected_drop(H0, ProbabilityAtTime(np.pi), 0.1, exclude=[(0, 2)])
     with pytest.raises(ValueError, match="out of range"):
         expected_drop(H0, ProbabilityAtTime(np.pi), 0.1, exclude=[(0, 16)])
+    with pytest.raises(ValueError, match="sequence of site pairs"):
+        expected_drop(H0, ProbabilityAtTime(np.pi), 0.1, exclude=(0, 1))
     with pytest.raises(ValueError, match="h must"):
         expected_drop(H0, ProbabilityAtTime(np.pi), 0.1, h=0.0)
     with pytest.raises(ValueError, match="sigma"):

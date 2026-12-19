@@ -283,6 +283,7 @@ def test_metric_fields_are_normalized_validated_and_picklable():
     with pytest.raises(IndexError, match="source 9"):
         ProbabilityAtTime(1.0, source=9)(perfect_chain(4))
     assert ProbabilityAtTime(np.array(1.5)).t == 1.5  # a 0-d real array is a number
+    assert ProbabilityAtTime(1.0, target=np.array(2)).target == 2  # and a 0-d int array a site
 
 
 @pytest.mark.parametrize(

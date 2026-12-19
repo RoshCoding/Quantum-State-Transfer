@@ -105,6 +105,8 @@ def average_fidelity(
 
 def _site(value: object, name: str) -> int:
     """An integer site index as ``int``; floats, bools and strings raise ``TypeError``."""
+    if isinstance(value, np.ndarray) and value.ndim == 0 and value.dtype.kind in "iu":
+        return int(value)
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)):
         raise TypeError(f"{name} must be an integer site index, got {value!r}")
     return int(value)

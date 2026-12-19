@@ -245,6 +245,9 @@ def test_arrival_window_edges_and_interpolation():
     assert arrival_window([2.0, 2.0, 0.0, 0.0, 0.0], t, 1.0) == (0.0, 1.5)  # starts above
     # Only the interval around the maximum counts; the edge interpolates 0 -> 3 at y = 1.
     assert arrival_window([0.0, 2.0, 0.0, 3.0, 3.0], t, 1.0) == pytest.approx((2 + 1 / 3, 4.0))
+    for bad in (float("nan"), float("inf")):  # NaN used to return the whole grid
+        with pytest.raises(ValueError, match="threshold must be finite"):
+            arrival_window([0.0, 1.0, 0.0], t[:3], bad)
 
 
 def test_fixed_time_metrics_and_fidelity_peak():
@@ -279,3 +282,27 @@ def test_metric_fields_are_normalized_validated_and_picklable():
         FidelityPeak(1.0, phase="best")
     with pytest.raises(IndexError, match="source 9"):
         ProbabilityAtTime(1.0, source=9)(perfect_chain(4))
+    assert ProbabilityAtTime(np.array(1.5)).t == 1.5  # a 0-d real array is a number
+
+
+@pytest.mark.parametrize(
+    "make, match",
+    [
+        (lambda: ProbabilityAtTime("1.0"), "t must be a real number"),
+        (lambda: FidelityAtTime(True), "t must be a real number"),
+        (lambda: TransferPeak(4.0, dt="0.01"), "dt must be a real number"),
+        (lambda: FidelityPeak(np.array([1.0])), "t_max must be a real number"),
+        (lambda: ProbabilityAtTime(1.0, source=1.5), "source must be an integer"),
+        (lambda: TransferPeak(4.0, target=-1.0), "target must be an integer"),
+        (lambda: FidelityAtTime(1.0, source=True), "source must be an integer"),
+    ],
+)
+def test_metric_fields_reject_wrong_types(make, match):
+    """Strings, bools and floats used as times or sites used to be converted silently."""
+    with pytest.raises(TypeError, match=match):
+        make()
+
+
+def test_transit_phase_rejects_a_non_integer_site():
+    with pytest.raises(TypeError, match="target must be an integer"):
+        transit_phase(perfect_chain(4), 1.0, target=2.0)

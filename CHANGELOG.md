@@ -38,6 +38,15 @@ with named phase corrections, and exact sensitivity to the couplings.
   `examples/zwick_comparison.py` (mean infidelity against `N eps^2`, with the Zwick et al.
   2015 fit), with `media/fidelity_sweep.png` and `media/zwick_comparison.png`.
 - `plotting.probability_plot`.
+- `qst --version`.
+- `CITATION.cff`, so GitHub offers a citation for the repository.
+- Type checking with mypy in CI. Every builder has an overload for a plain `bool`
+  `sparse` argument, so `path_graph(n, sparse=flag)` type-checks.
+- `.github/workflows/publish.yml` uploads a release tag to TestPyPI or PyPI with
+  trusted publishing. It runs only when started by hand, and checks that the tag is on
+  `main` and matches the package version before uploading.
+- The README explains `RIM_1` and the adjusted RIM and lists its references: Bose,
+  Kay, Zwick et al., Khalid et al. and O'Neil et al. next to Christandl et al.
 
 ### Changed
 - `add_coupling_noise(H, sigma, rng)` is now `Coupling(sigma)(H, rng)`, with the same
@@ -52,17 +61,9 @@ with named phase corrections, and exact sensitivity to the couplings.
   paths inside the repository), and it installs with `pip install qst-transfer`. Metadata
   adds the `Operating System :: OS Independent` classifier and a changelog URL. CI builds
   the sdist as well as the wheel and checks both with `twine check --strict`.
-- `CITATION.cff`, so GitHub offers a citation for the repository.
-- The README explains `RIM_1` and the adjusted RIM and lists its references: Bose,
-  Kay, Zwick et al., Khalid et al. and O'Neil et al. next to Christandl et al.
-- The command line has `qst --version`, and rejects a non-finite `--dt`, `--noise` or
-  `--barrier-height` with exit code 2 (`--noise nan` used to run without noise; `inf`
+- The command line rejects a non-finite `--dt`, `--noise` or `--barrier-height` with
+  exit code 2 (`--noise nan` used to run without noise; `inf`
   values ended in a traceback).
-- Type annotations are checked with mypy in CI. Every builder has an overload for a
-  plain `bool` `sparse` argument, so `path_graph(n, sparse=flag)` type-checks.
-- `.github/workflows/publish.yml` uploads a release tag to TestPyPI or PyPI with
-  trusted publishing. It runs only when started by hand, and checks that the tag is on
-  `main` and matches the package version before uploading.
 
 ### Deprecated
 - `plotting.fidelity_plot`: it always plotted probability. Use `probability_plot`; the old

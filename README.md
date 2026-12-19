@@ -179,7 +179,7 @@ phase, because the chain's symmetry fixes the arrival phase.
 compares the mean infidelity of 16- to 128-site chains with the scaling law of Zwick et
 al. (QIC 15, 582, 2015). `FidelityAtTime` also takes `dephasing=` and `loss=` rates: a
 qubit dephasing time of 20 us (`qst.dephasing_rate(20.0)`) lowers the clean 64-site
-chain's fidelity at t = pi us to 0.915.
+chain's fidelity at t = pi us, with the nominal phase correction, to 0.915.
 
 At perfect transfer the first-order sensitivity to every coupling is zero, so small
 errors cost fidelity quadratically. `qst.expected_drop(H, metric, sigma)` gives that
